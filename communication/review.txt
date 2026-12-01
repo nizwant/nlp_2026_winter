@@ -1,0 +1,177 @@
+Dear Team,
+
+Your proposed Phase 1 assessment is shown below. The scientific score follows the published rubric; any verified administrative penalty is applied separately.
+
+Phase 1 grade calculation
+
+Item
+
+Points
+
+Scientific assessment (criteria 1.1–1.5)
+
+6.5/10
+
+Confirmed formal penalty
+
+0
+
+Phase 1 score after confirmed penalty
+
+6.5/10
+
+Exceptional research (provisional, separate)
+
+0/1
+
+No confirmed formal penalty has been applied. Any administrative issues described below are recorded for correction or an instructor decision, not treated as additional deductions.
+
+The proposed exceptional research point has not been added to the Phase 1 mark; it requires separate verification and approval.
+
+Criterion-by-criterion assessment
+
+Criterion
+
+Proposed score
+
+Maximum
+
+1.1 State of the art
+
+1.5
+
+3
+
+1.2 Datasets and their status
+
+1.5
+
+3
+
+1.3 Solution concept and plan
+
+2
+
+2
+
+1.4 Text quality and references
+
+0.5
+
+1
+
+1.5 Data statement
+
+1
+
+1
+
+Core total
+
+6.5
+
+10
+
+Detailed justifications
+
+1.1 State of the art — 1.5/3. Full-credit standard: At least 15 works, each with method, dataset, and result; quantitative comparison of published values with dataset and split for each value. Finding: 15 works are described and Table 2 exists, but several rows do not name a split (Gilardi, Atıl, Pangakis and Wolken, the Yahoo/ESCI part of Merdjanovska), and the Tian row gives no specific number.
+
+Details: • Table 2 (p. 4): the “Data (language), split” column does not name a split for every number. Gilardi et al. (2023) gives “6183 tweets and news articles (EN)” with no split. Atıl et al. (2025) gives “MMLU college math (EN), 100 questions” without saying it is the MMLU test split. Pangakis and Wolken (2025) gives “27 tasks (EN), 1000 human-labelled items each” without saying these are held-out evaluation items. Merdjanovska et al. (2026) gives “Yahoo and ESCI samples”, with no split for the samples. • Table 2, Tian et al. (2023): the result is “ECE reduced by a relative 50% in many settings”. This is a summary claim from the abstract, not a number tied to the stated dataset (TriviaQA validation) and model. Give the actual ECE values for GPT-3.5-turbo on TriviaQA (verbalised vs. token-probability) from the paper’s results table. • Table 2, Purificato and Navigli (2023): the method is described as “Ensemble of five fine-tuned encoders”, but the APatt paper (Sec. 4.1) states that no ensemble was used for Polish, Russian and Italian; the PL 0.366 comes from a single model. Correct the description or split the row. • Table 2 has no row for the models you will actually run (Bielik, PLLuM, Gemma 4). Section 5 concedes that “We found no evaluation of open Polish LLMs on these tasks”; a reported number for these models on any Polish classification benchmark would anchor what accuracy to expect. • The “Space for research” paragraph (p. 4) claims that “no study checks how many items can be labelled automatically for a fixed accuracy”. Li et al. (2023), which you cite, and the routing and verification works listed under “Works to add” below come close to this; the claim must be narrowed (to multilabel, Polish, open models, the consistency-vs-log-prob-vs-verbalised comparison) or removed. • What is good: Table 2 has three clear thematic blocks, 15 works each with task, data, model and result, and every number spot-checked below matches its source.
+
+1.2 Datasets and their status — 1.5/3. Full-credit standard: For each dataset: size, labels, numeric class balance, licence, acquisition, readiness; collection quantity, date and annotator(s) where applicable. Finding: No licence for SemEval-2023 Task 3 (“research purposes only” is not a licence; the data come from a third-party mirror). The planned timed-annotation sample and the re-split sizes are not specified.
+
+Details: • Licence for SemEval-2023 Task 3 (Section 6, p. 4; Section 7, p. 5): “it is used for research purposes only” is a statement of intent, not a licence. Footnote 1 shows the data were downloaded from another participant’s GitHub mirror (yrf1/SemEval23-Task-3-UIUC-Team), not from the organisers. State the organisers’ terms of use, give the official access route, and say whether redistribution through a mirror is permitted. • Class balance: Table 3 gives the share of items with no technique (61% / 47% / 76%), but the per-label balance appears only as bars in Figure 2 (Appendix A, p. 7), with no numbers. Add a per-label count (or %) table, at least for the labels you will report per-label AUC on. State the support threshold below which a label is excluded (Section 4, “Analyse per-label correctness only with adequate support” — what is “adequate”?). • Data to be created: Section 4 (“Cost–benefit analysis”) relies on “estimated human hours based on a timed sample from each dataset”, and Table 1 assigns an “annotation-time sample” to T on 25 Nov. This is a TO COLLECT data item: state how many items per dataset, who times them (which annotators, what instructions), and by when. • Evaluation samples: the SemEval train+dev pool is re-split by article (Section 4), and there is a calibration split for thresholds and a “feasible shared sample” decided by the pilot (Section 3). None of these has a size. Give the target number of items per source and per split (calibration/test), and the rule for drawing them. • MIPD label semantics: in Modzelewski et al. (2024), manipulation techniques are annotated in disinformative articles. The 76% “empty” label sets in Table 3 are therefore credible articles that were never annotated for techniques, not expert judgements that no technique is present. State this, and say whether you include credible articles; including them makes “empty set = correct” trivially frequent and inflates exact-set accuracy. • What is good: Table 3 gives documents, items, label coverage and median length per source; the MIPD licence (CC BY-NC-ND 4.0) and the annotation procedure are stated precisely; each source is labelled READY.
+
+1.3 Solution concept and plan — 2/2. Full-credit standard: One pipeline figure; evaluation metrics chosen in advance; two or three concrete deliverables; weekly task/owner plan. Finding: Pipeline figure (Fig. 1), metrics fixed in advance, three deliverables, and a weekly plan with named owners (Table 1).
+
+Details: • Full credit is awarded. Figure 1 gives the pipeline; Section 4 fixes the consistency score (mean pairwise Jaccard, primary), the target metric (ROC AUC for exact-set correctness, plus PR AUC), the routing target (95% accepted-item accuracy, also 80% and 90%) and bootstrap CIs. There are three deliverables (p. 2), and Table 1 is a weekly plan with an owner per task. Issues to resolve before Phase 2 (not scored here): • The primary target is exact-set correctness on multilabel items where 47–76% of gold sets are empty. A model that outputs the empty set consistently will be “consistent and correct” on most items, which inflates AUC. Report per-label (item × label) AUC as the card asks, and stratify by gold-empty vs. non-empty. • Prompt design (Section 4): “Polish zero-shot, English zero-shot and Polish few-shot”. It is not stated which prompts are used for the English SemEval data, so “language-appropriate” is undefined there. • The model choice is unbalanced. Gemma 4 E2B has about 2.3B effective parameters, against 11–12B for Bielik and PLLuM. Disclaiming causal interpretation (Section 1.2) does not fix a comparison in which the size gap dominates. Consider Gemma 4 12B, or justify E2B by compute. • Compute budget: no estimate of the number of generations (items × 5 × 3 × 3 models × 3 seed schedules on the pilot, plus verbalised and teacher-forced log-prob queries) or of GPU hours is given.
+
+1.4 Text quality and references — 0.5/1. Full-credit standard: Scientific language and defined abbreviations; accurate published-version citations; fewer than one-third preprint-only references. Finding: No preprint-only references and no fabrications, but many abbreviations are never defined (MR, EDA, ROC AUC/PR AUC/AUROC/AUC-PR, vLLM, IT, SVM, XLM-R, HerBERT, ArPro, MTurk, ESCI).
+
+Details: • Undefined abbreviations, with first use: MR (Table 1, 02 Dec), EDA (Table 1, 25 Nov), ROC AUC and PR AUC (Section 4), AUROC and AUC-PR (Table 2), vLLM (Abstract), IT in “Gemma 4 E2B IT” (Section 4), SVM, XLM-R, HerBERT, ArPro, MTurk, ESCI, SST-2/SST-5, GSM8K (Table 2). • The three models, vLLM and the course-relevant model reports are used but not cited. Cite the Bielik, PLLuM and Gemma 4 technical reports (or model cards), and the vLLM paper (Kwon et al., SOSP 2023). • Language: “We include work Geifman and El-Yaniv (2017), which…” (p. 4) is ungrammatical; “I am sure for 80%” (p. 3) is not idiomatic; “However for text classification” is missing a comma. • What is good: all 15 references exist and are cited in their published versions (0 preprint-only).
+
+1.5 Data statement — 0.5/1. Full-credit standard: Data source, licence, personal-data status and concrete handling safeguards. Finding: Section 7 gives the source, personal data and mitigation, but the SemEval licence is again only “research use”.
+
+Details: • Licence: SemEval-2023 Task 3 is given only as “(research use)”. Name the actual terms (see 1.2). • The statement covers the input data but not the outputs. The card requires that raw model outputs on manipulative content be kept in a private folder that the report describes, and that completions not be published verbatim. Deliverable (iii) says only “sensitive outputs remain private”. Describe where the raw outputs are stored, who has access, and what will be released (aggregates only). • What is good: the personal-data assessment (public figures in news only, no collection, no author identification) is explicit.
+
+Strengths, weaknesses, and methodological observations
+
+WHAT DESERVES PRAISE (not scored): Detailed multilabel data diagnostics and a well-motivated cost–quality operating curve; appropriate comparisons with log-probability and verbalised confidence.
+
+EXPERT NOTE / RISK (not scored): Praise: labels with extreme imbalance are explicitly reported, so a negative finding will be interpretable. | Risk: 5 reruns × 3 prompts × 3 models over long articles can inflate cost and change confidence statistics.
+
+Assessment summary: All five conditions of acceptance are met, so the report is accepted for grading. The single most important problem is that the licence for SemEval-2023 Task 3 is missing: Section 6 and Section 7 say only “research purposes only” / “research use”, and the data were taken from a third-party team’s GitHub mirror (footnote 1) rather than the organisers’ distribution; this costs half credit in both 1.2 and 1.5. The single most important fix is to obtain SemEval-2023 Task 3 through the organisers’ official channel and state its terms of use, and to complete the dataset and split for every Table 2 row; together with defining all abbreviations, this would recover about 3 points.
+
+Required revisions and priority actions for Phase 2
+
+1)               Obtain SemEval-2023 Task 3 through the organisers’ official channel, and state its terms of use in Section 6 and the data statement; remove the dependence on a third-party mirror, or justify that redistribution is permitted.
+
+2)               Complete Table 2: name a split for every number (Gilardi, Atıl, Pangakis and Wolken, Merdjanovska Yahoo/ESCI); replace the Tian row’s “50% in many settings” with actual values; correct the APatt description for Polish. Extend the table with the works above (criterion 2.5 requires an extended SOTA table).
+
+3)               Agree a division of roles with idczak_twardowski_wnek and the supervisor (Polish open-weight models vs. multilingual models and confidence baselines), state it explicitly, and fix a shared item sample and prompt set so results can be pooled.
+
+4)               Specify the data you will create and sample: the size of the timed-annotation sample, the annotators and the timing protocol; the sizes of the calibration and test splits per source; the per-label support threshold.
+
+5)               Resolve the MIPD empty-label issue: technique labels exist only for disinformative articles. Decide whether credible articles are included, and report AUC stratified by gold-empty vs. non-empty items, plus per-label AUC as the card requires.
+
+6)               Reconsider Gemma 4 E2B (about 2.3B effective parameters) against 11–12B Polish models, and give a compute estimate (number of generations, GPU hours) for the 5 × 3 × 3 design across three sources.
+
+7)               Add an ethics paragraph and extend the data statement to cover model outputs (private storage location, access, no verbatim completions); state the licence of each model.
+
+8)               Define every abbreviation at first use, and cite the Bielik, PLLuM and Gemma 4 reports and vLLM.
+
+9)               Report consistency-correctness and routing metrics separately for the 11-label MIPD article task and the 23-label SemEval paragraph task, rather than pooling scores across tasks (Section 4, ‘Metrics and uncertainty’, p. 3).
+
+10)          Specify in Section 4 (p. 3) how label sets are normalised across the five reruns before majority voting, and confirm that verbalised-confidence and log-probability baselines are calibrated on the same held-out cases as the consistency score.
+
+11)          Phase 2 must include a rebuttal that answers every point of this feedback at a named place in the revised report (criterion 2.4).
+
+Further actions raised in the parallel review:
+
+1)               Do not merge scores across the 11-label MIPD article task and 23-label SemEval paragraph task; report each task/model separately.
+
+2)               Explain how label sets are normalised across reruns and how verbal-confidence and log-probability baselines are calibrated on the same held-out cases.
+
+3)               Pre-register in the report how an operating point will be selected and provide a compute/hour-cost pilot.
+
+Alignment with the assigned project topic (formative, not an additional Phase 1 deduction)
+
+• Research question: answered directly (H1/H2 in Section 1). Adding English SemEval as an extra source is a reasonable, declared extension, but it increases compute on a card already rated D2 = 4. • Seed publications and comparison points: SemEval-2023 Task 3 (Piskorski et al., 2023) and MIPD (Modzelewski et al., 2024) are cited and used. Log-probability, verbalised confidence and random routing are planned as baselines. Prior work on rerun variance is acknowledged (Atıl et al., 2025; Pangakis and Wolken, 2025), consistent with the card’s “instability on its own is NOT the contribution”. • Data-readiness labels: READY is used for all three sources, as on the card. The model licences (“several are CC BY-NC” per the card) are listed only as a risk (“Audit data/model licences”). State each model’s licence now: Gemma 4 is Apache 2.0, and Bielik and PLLuM must be checked. • Out of scope: respected (no fine-tuning, no synthetic disinformation, no actor attribution). • Success deliverables: all three card deliverables are planned (per-model/per-label consistency–correctness with CIs against baselines; a routing curve with an operating point; released prompts, code and logs). The operating point is hedged “(if feasible)”; the card accepts a clear negative finding, so commit to reporting one or the other. • Sibling team (idczak_twardowski_wnek): the card allows max 2 teams, with one on Polish open-weight models and one on multilingual models and the confidence baselines (“Same items, same prompts, poolable results”). This report never mentions the other team. Both reports plan Bielik + PLLuM + a Gemma model and all three confidence baselines on Polish SemEval and MIPD, which is the overlap the card was written to prevent. Agree a division of roles with the sibling team and the supervisor, state it in the Phase 2 report, and agree a shared item sample and prompt set so results can be pooled. • Ethics: the card’s “Data & ethics” requirement (manipulative content in prompts; no verbatim publication of completions) has no dedicated paragraph.
+
+Questions to answer in the Phase 2 rebuttal
+
+1.               How will self-consistency, verbal confidence and model log-probability be compared on identical items?
+
+2.               What is the annotation-hours/computation-cost trade-off at the chosen operating point, reported separately by task?
+
+Additional methodological validity checks (formative, not scored in Phase 1)
+
+Additional evidence to seek for Phase 2 (not part of the Phase 1 grade): Publish a calibrated, cost-aware annotation-routing analysis with a meaningful negative control.
+
+Formal completeness and submission issues
+
+The required formal elements were reviewed. Final confirmation remains with the responsible supervisor.
+
+Evidence recorded during the independent review:
+
+• Contribution table: present-complete — Table 4 (p. 5) lists all three members with named tasks and hours (8 + 5 + 8 = 21 h). • LLM-use declaration: present-complete — Section 9 (p. 5) names OpenAI Codex (drafting, language editing, LaTeX, abstract generation) and Claude Code (literature search, Table 2 draft). • Folder naming: compliant — Folder urban_trojan_nizwantowski matches the three authors on p. 1 (Urban, Trojan, Nizwantowski). • Template: compliant — Two-column ACL-2015-derived course template with the course header “Project Proposal for NLP Course, Winter 2026/27”. • Deadline (4.11): on time — Committed on 4.11 before midnight CET.
+
+Proposed exceptional research recognition: 0/1. This optional point is not a deduction and does not change the /10 score; it is awarded only for a completed, verifiable contribution beyond the core rubric.
+
+Suggested literature and bibliographic checks for Phase 2
+
+The entries below are suggestions from an independent bibliographic review. Verify all metadata and the suitability of each source against the original publication before citing it.
+
+1)               Xiong, M., Hu, Z., Lu, X., Li, Y., Fu, J., He, J., Hooi, B. (2024). Can LLMs Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in LLMs. ICLR 2024. https://arxiv.org/abs/2306.13063 — The standard black-box comparison of verbalised confidence, multi-sample consistency and their hybrid for failure prediction (AUROC); it is the closest methodological template for your three-signal comparison.
+
+2)               Farquhar, S., Kossen, J., Kuhn, L., Gal, Y. (2024). Detecting hallucinations in large language models using semantic entropy. Nature 630, 625–630. https://doi.org/10.1038/s41586-024-07421-0 — The strongest consistency-based uncertainty signal in the literature, and a reference point for designing an agreement score beyond exact-match/Jaccard over sampled outputs.
+
+3)               Wang, X., Kim, H., Rahman, S., Mitra, K., Miao, Z. (2024). Human-LLM Collaborative Annotation Through Effective Verification of LLM Labels. CHI 2024. https://doi.org/10.1145/3613904.3641960 — A human–LLM annotation-routing framework that decides which LLM labels go to human verification; a direct comparison point for your routing curve and your “no study checks” claim.
+
+4)               Gligorić, K., Zrnic, T., Lee, C., Candès, E., Jurafsky, D. (2025). Can Unconfident LLM Annotations Be Used for Confident Conclusions? NAACL 2025, pp. 3514–3533. https://doi.org/10.18653/v1/2025.naacl-long.179 — Uses LLM confidence to decide which items receive human labels, with statistical guarantees; relevant to choosing and justifying your operating point.
+
+5)               Geng, J., Cai, F., Wang, Y., Koeppl, H., Nakov, P., Gurevych, I. (2024). A Survey of Confidence Estimation and Calibration in Large Language Models. NAACL 2024, pp. 6577–6595. https://doi.org/10.18653/v1/2024.naacl-long.366 — A taxonomy of logit-based, consistency-based and verbalised methods to frame your baselines and justify the choice of exactly these three.
+
+6)               Piskorski, J., et al. (2025). SlavicNLP 2025 Shared Task: Detection and Classification of Persuasion Techniques in Parliamentary Debates and Social Media. Proceedings of the 10th Workshop on Slavic NLP, pp. 254–275. https://doi.org/10.18653/v1/2025.bsnlp-1.27 — The overview paper for the Polish persuasion benchmark whose winner (Jose and Greenstadt, 2025) you already cite; it gives the full Polish leaderboard, including LLM-based systems.
+
+For Phase 2, respond point by point to the substantive feedback and questions, indicating whether each item was corrected, rejected with justification, or deferred. Refer to the corresponding section, table, figure, code file or experiment. Additional advice above does not retroactively reduce the Phase 1 core score.

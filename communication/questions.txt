@@ -1,0 +1,35 @@
+questions:
+
+1. You are probably about done with the English pilot by now - based on the results you got in the Polish pilot, what results did you expect in the English version? English has an even higher rate of the 'no technique' label but maybe the English language itself makes it easier for the models to spot techniques. If you do have the results by now, were your guesses right?		
+
+2. Among paragraphs with techniques, agreement drops to 0.48 and stated confidence reaches 0.73. How will you report AUROC separately on empty and non-empty paragraphs, and is 156 paragraphs enough?
+
+3. On slide 10 the AUROC of run agreement for Bielik changes from 0.57 (P1) to 0.70 (P2) just by changing the prompt, which is a bigger difference than between some of the signals. How will you choose the final prompt for the test runs without overfitting to the calibration data, and should the conclusion "agreement is weaker than token probability" be reported per prompt rather than as one general result?
+
+4. On your last slide you said that in MIPD most texts actually contain a technique, so the model can't do well by just saying 'no technique.' What do you expect run agreement to look like there, and what result would make you change your conclusion?
+
+5. What was the biggest data or technical obstacle you ran into so far?
+
+6. Running 11B–12B models on a 12GB GPU requires quantization (likely 4-bit). Have you checked whether quantization is distorting your token probability signal?
+
+7. You say the runs often agree on the same wrong answer. Could some of that be the gold labels being off, so the model is consistently disagreeing with noisy annotators? Did you read a handful of those cases by hand to see who is right?
+
+8. You target 95% accuracy after routing, but humans also disagree a lot on 23 persuasion techniques. How accurate is a single human annotator against the gold labels? If humans are below 95%, the target cannot be reached even when everything goes to a human.
+
+9. Was the TF-IDF scorer trained on different paragraphs than the ones it is evaluated? Otherwise its score may be inflated.
+
+10. You noticed that all five runs often make the exact same mistake. What temperature or sampling settings did you use, and could increasing the temperature make self-consistency a better confidence signal?
+
+11. Your current results concern getting the whole set of techniques correct. Have you checked whether self-consistency can identify reliable individual labels within paragraphs whose complete annotation is wrong?
+
+12. You found that PLUM always reported zero confidence. How would you tell whether it was expressing uncertainty or simply failing to understand the confidence question?
+
+13. When a paragraph contains several persuasion techniques, how will you handle cases where the model is confident about some labels but uncertain about others? Can human annotators review only the uncertain predictions, or will they need to reassess the entire paragraph?
+
+14. How do you compute Jaccard agreement when all runs predict no technique (0/0)? If that counts as perfect agreement, it favours the easy empty answers.
+
+15. Your baseline gives higher confidence to predictions with fewer techniques. Among paragraphs with the same number of predicted techniques, does agreement across the five runs help distinguish correct predictions from incorrect ones?
+
+16. At the same target accuracy, could a single model run using token probabilities for routing auto-accept as many paragraphs as your five-run voting setup?
+
+17. Right now a prediction only counts as correct if the model gets all 23 persuasion techniques in a paragraph right at once. Have you considered routing individual techniques instead of whole paragraphs, so the model can auto-label the easy ones and only send the uncertain ones to a human?
