@@ -45,8 +45,14 @@ def load(lang: str = "pl", val_frac: float = 0.3, seed: int = 0) -> pd.DataFrame
 
 
 def label_names(lang: str = "pl") -> list[str]:
-    columns = pd.read_csv(DATA / f"{lang}.csv", nrows=0).columns
-    return [c for c in columns if c not in META_COLUMNS]
+    """Techniques annotated in this language, in data-column order.
+
+    Polish uses all 23. English uses 19: Questioning_the_Reputation, Appeal_to_Values,
+    Consequential_Oversimplification and Appeal_to_Time have no positive in the English data,
+    so they are left out (a prompt that offered them could only produce false positives).
+    """
+    df = pd.read_csv(DATA / f"{lang}.csv")
+    return [c for c in df.columns if c not in META_COLUMNS and df[c].sum() > 0]
 
 
 def definitions() -> dict[str, str]:

@@ -16,7 +16,9 @@ Methods
   --samples N (list) draws N answers per item; the share of answers naming a technique is its
             score, thresholded per label as for perlabel. The plain majority vote is reported too.
 
-Writes outputs/semeval_pl/<run>/: config.json, metrics.json, predictions_<role>.jsonl.
+    ... --lang en                     # English SemEval (default: pl)
+
+Writes outputs/semeval_<lang>/<run>/: config.json, metrics.json, predictions_<role>.jsonl.
 """
 
 from __future__ import annotations
@@ -41,7 +43,9 @@ from routing.semeval import (
     tune_thresholds,
 )
 
-LIST_SYSTEM = """You annotate persuasion techniques in Polish news articles, following the SemEval-2023 Task 3 guidelines.
+LANGUAGES = {"pl": "Polish", "en": "English"}
+
+LIST_SYSTEM = """You annotate persuasion techniques in {language} news articles, following the SemEval-2023 Task 3 guidelines.
 You get one paragraph of an article{title_note}. List every persuasion technique that the paragraph itself uses. A paragraph can use several techniques. About half of all paragraphs use none; then the answer is an empty list.
 
 Techniques:
@@ -49,7 +53,7 @@ Techniques:
 
 Answer with JSON only, in the form {{"techniques": ["Technique_Name", ...]}}, using the technique names exactly as written above."""
 
-PERLABEL_SYSTEM = """You annotate persuasion techniques in Polish news articles, following the SemEval-2023 Task 3 guidelines.
+PERLABEL_SYSTEM = """You annotate persuasion techniques in {language} news articles, following the SemEval-2023 Task 3 guidelines.
 You get one paragraph of an article{title_note} and one technique with its definition. Answer Yes if the paragraph itself uses that technique, otherwise No. Answer with one word: Yes or No."""
 
 
@@ -94,6 +98,7 @@ def run_list(llm, spec, items, args, labels, defs, neighbours):
     from vllm.sampling_params import StructuredOutputsParams
 
     system = LIST_SYSTEM.format(
+        language=LANGUAGES[args.lang],
         title_note=" (and the article title, for context)" if args.title else "",
         definitions="\n".join(f"- {l}: {defs[l]}" for l in labels))
     shots = neighbours(items.text, args.shots) if args.shots else [[] for _ in range(len(items))]
@@ -137,7 +142,7 @@ def run_list(llm, spec, items, args, labels, defs, neighbours):
 def run_perlabel(llm, spec, items, args, labels, defs):
     from vllm import SamplingParams
 
-    system = PERLABEL_SYSTEM.format(title_note=" (and the article title, for context)" if args.title else "")
+    system = PERLABEL_SYSTEM.format(language=LANGUAGES[args.lang], title_note=" (and the article title, for context)" if args.title else "")
     chats = [[{"role": "system", "content": system},
               {"role": "user", "content": f"{item_text(row, args.title)}\n\nTechnique: {l}\n"
                                           f"Definition: {defs[l]}\n\nDoes this paragraph use this technique?"}]
@@ -164,6 +169,7 @@ def run_perlabel(llm, spec, items, args, labels, defs):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", default="gemma4_e2b")
+    ap.add_argument("--lang", choices=list(LANGUAGES), default="pl")
     ap.add_argument("--method", choices=["list", "perlabel"], default="list")
     ap.add_argument("--shots", type=int, default=0, help="few-shot examples per item (list method)")
     ap.add_argument("--title", action=argparse.BooleanOptionalAction, default=True,
@@ -181,7 +187,7 @@ def main() -> None:
     ap.add_argument("--name", default=None, help="run name (default: built from the options)")
     args = ap.parse_args()
 
-    df, labels, defs = load(), label_names(), definitions()
+    df, labels, defs = load(args.lang), label_names(args.lang), definitions()
     spec = get_model(args.model)
     name = args.name or "_".join(filter(None, [
         args.model, args.method, f"k{args.shots}" if args.shots else None,
@@ -189,7 +195,7 @@ def main() -> None:
         f"t{args.temperature:g}" if args.temperature else None,
         f"s{args.samples}" if args.samples > 1 else None,
         f"n{args.limit}" if args.limit else None]))
-    out_dir = ROOT / "outputs" / "semeval_pl" / name
+    out_dir = ROOT / "outputs" / f"semeval_{args.lang}" / name
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "config.json").write_text(json.dumps(
         {**vars(args), "repo": spec.repo, "revision": spec.revision}, indent=2) + "\n")
