@@ -22,6 +22,7 @@
 % smaller than 5cm (the original size); we will check this
 % in the camera-ready version and ask you to change it back.
 \usepackage{float}
+\usepackage{longtable}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 
@@ -54,16 +55,16 @@
 
 \section{Introduction}
 \begin{enumerate}
-\item \textbf{Scientific goal of the project.}
+\item \textbf{Scientific goal of the project.}\label{it:goal}
 This study asks whether self-consistency across LLM reruns predicts correctness of multilabel annotations of persuasion and manipulation techniques in English and Polish texts and supports cost-effective human-model routing. H1: higher self-consistency distinguishes correct from incorrect predictions better than chance across models, data sources and prompting strategies. H2: at comparable annotation quality, consistency-based routing achieves greater automatic coverage than alternative confidence-based approaches, including cheaper single-run methods. We also evaluate risk-coverage trade-offs, human annotation effort saved and additional inference costs. Negative results are considered valid research outcomes.
 
 \todo{Revised research questions after the supervisor meeting (supervisor: LLMs are consistent, so checking self-consistency alone makes little sense). Add RQ3: does self-consistency give a useful signal on a simpler binary task (persuasion present / absent) on the same texts; RQ4: are the LLMs really self-consistent; RQ5: more direct evidence that self-consistency is a weak signal. Decide if H1/H2 stay.}
 
-\item \textbf{Significance of the project.}
+\item \textbf{Significance of the project.}\label{it:significance}
 Annotation is costly, but LLMs can be consistently wrong. Repeated inference also adds compute cost, so improved routing must be compared with cheaper confidence signals. We evaluate self-consistency for multilabel text classification across English and Polish data, examining its practical cost-quality trade-off across languages and annotation tasks. Model comparisons are descriptive, not causal evidence about model size or language specialisation.
 
 \newpage
-\item \textbf{Concept and work plan.}
+\item \textbf{Concept and work plan.}\label{it:plan}
 Figure~\ref{fig:pipeline} summarises the workflow.
 
 \begin{figure}[H]
@@ -156,7 +157,7 @@ Final results verification (S); report revision and presentation video (T); fina
 \todo{Plan for Phase 3 (2 Dec - 13 Jan) with owners, including the new experiments.}
 
 
-\item \textbf{Approach and research methodology.}
+\item \textbf{Approach and research methodology.}\label{it:method}
 \textit{Data and models.}
 Use the three sources described under Datasets, each with its native label taxonomy. Because SemEval test gold labels are unpublished, pool SemEval train and dev and re-split them by article. Models: Bielik 11B v3 Instruct (SpeakLeash), PLLuM 12B Chat 2412 (CYFRAGOVPL) and Gemma 4 E2B IT (Google).
 
@@ -263,7 +264,7 @@ ECE = expected calibration error.}
 \label{tab:sota}
 \end{table*}
 
-\item \textbf{State of the art.}
+\item \textbf{State of the art.}\label{it:sota}
 
 Our work is related to four research areas: detection of persuasion and manipulation techniques,
 confidence of LLM outputs, self-consistency of LLMs across reruns and annotation with LLMs.
@@ -347,7 +348,7 @@ in Polish with open-weight models and which measures how many items can be accep
 
 
 
-\item \textbf{Datasets.}
+\item \textbf{Datasets.}\label{it:datasets}
 All three sources are READY: publicly available and downloaded; dataset sizes are summarised in Table~\ref{tab:datasets}. Label definitions and label frequencies are provided in Appendix~\ref{app:datasets} (Table~\ref{tab:labels}; Figure~\ref{fig:labels}). Polish data are primary; English SemEval is an additional source for cross-lingual comparison.
 
 \textit{SemEval-2023 Task~3}~\cite{piskorski-etal-2023-semeval} was created for a multilingual shared task on news genre, framing and persuasion techniques. It contains news and web articles (2020-mid~2022) from mainstream and alternative outlets on topics such as COVID-19, climate change, migration and the war in Ukraine. We use subtask~3: paragraph-level multilabel detection of 23 persuasion techniques grouped into six categories; only 19 occur in the English data. We downloaded the English and Polish data from the UIUC team's GitHub mirror\footnote{\url{https://github.com/yrf1/SemEval23-Task-3-UIUC-Team}}; it is used for research purposes only. Test gold labels are not public, so only train and dev are used; 16 Polish label rows without matching text are dropped.
@@ -373,13 +374,13 @@ MIPD PL (article) & 15,356 & 15,356 & 11/11 & 544 & 76\% \\
 
 \todo{Official SemEval access and terms; 3,110 PL paragraphs (16 rows recovered); MIPD credibility filter and 2,000-word rule; split table and drawing rule; per-label counts per split (review points 7, 8, 10, 11, 29).}
 
-\item \textbf{Exploratory data analysis.}
+\item \textbf{Exploratory data analysis.}\label{it:eda}
 \todo{Label and length distributions (\texttt{img/eda\_*.pdf}), duplicates, leakage check between splits, comparison of the three sources (\texttt{notebooks/01\_eda.ipynb}, \texttt{outputs/eda/}).}
 
-\item \textbf{Proof of concept.}
+\item \textbf{Proof of concept.}\label{it:poc}
 \todo{Pipeline end to end on SemEval PL pilot and calibration: task quality table, AUROC table per run and signal, routing results, figures \texttt{img/poc\_bielik\_calibration\_*}, frontier reference. Source: \texttt{outputs/runs/*/summary.json}, PLAN.md ``Findings from the PoC''.}
 
-\item \textbf{Experiment plan and settings.}
+\item \textbf{Experiment plan and settings.}\label{it:experiments}
 \todo{Baselines from two method classes (TF-IDF + logistic regression, prompted LLMs), hyperparameters, splits, what we measure, routing rule, compute estimate. Analyses promised in the Q\&A (per-technique AUROC, equal set-size groups, greedy-only policy, temperature ablation, quantization check, PLLuM confidence wording, human reference).}
 
 \textit{Revised research direction after the supervisor meeting.}
@@ -390,17 +391,17 @@ MIPD PL (article) & 15,356 & 15,356 & 11/11 & 544 & 76\% \\
 \item \todo{More direct evidence that self-consistency is a weak signal.}
 \end{enumerate}
 
-\item \textbf{Runtime and memory.}
+\item \textbf{Runtime and memory.}\label{it:runtime}
 \todo{Measured inference time, GPU memory and throughput per run; hardware (RTX 4070 SUPER 12 GB, RTX 5070 Ti 16 GB). Source: \texttt{summary.json}, \texttt{meta.json}.}
 
-\item \textbf{Repository and reproducibility.}
+\item \textbf{Repository and reproducibility.}\label{it:repo}
 \todo{README paths (with and without GPU), pinned versions, pull request link, fresh-clone test.}
 
-\item \textbf{Data statement.}
+\item \textbf{Data statement.}\label{it:data-statement}
 SemEval-2023 Task~3 EN/PL (research use) and MIPD (CC BY-NC-ND~4.0) are used non-commercially with attribution. All texts are publicly available news and web articles. They contain no personal data beyond public figures named in news reporting, and we collect none. We do not attempt to identify authors, modify the datasets or fine-tune models on them.
 \todo{Model outputs: storage, access, what is released (review point 19). Ethics paragraph and licence of each model (review point 21).}
 
-\item \textbf{Contribution table.}
+\item \textbf{Contribution table.}\label{it:contributions}
 Table~\ref{tab:contributions} records Phase 1 work.
 \begin{table}[H]
 \centering
@@ -422,7 +423,7 @@ Total & & 21\\
 
 \todo{Phase 2 contribution table, consistent with the repository history (required to pass).}
 
-\item \textbf{Declaration of LLM use.}
+\item \textbf{Declaration of LLM use.}\label{it:llm-use}
 OpenAI Codex supported drafting, language editing and \LaTeX{} formatting, including generating the abstract from the proposal body. The authors are responsible for the final content.
 
 Claude Code was used to help with finding adequate literature and SOTA solutions as well as to generate a table with summary (which was proof checked and edited).
@@ -438,7 +439,59 @@ Claude Code was used to help with finding adequate literature and SOTA solutions
 \onecolumn
 \section{Rebuttal to the Phase 1 review}
 \label{app:rebuttal}
-\todo{Table: every review point (30, see PLAN.md ``Rebuttal matrix'') plus the supervisor's remark from the mid-term meeting; answer fixed / rejected / deferred, concrete change, place in the report.}
+Each point of the Phase 1 review is listed below with our answer (Fixed, Rejected or Deferred), the change we made and the place in this report where it can be checked.
+Items refer to the numbered points of Section~1.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.4cm}p{4.2cm}p{1.5cm}p{6.7cm}p{2.3cm}@{}}
+\hline
+\# & Review point & Answer & Change & Where \\
+\hline
+\endhead
+\hline
+\endfoot
+\multicolumn{5}{@{}l}{\textit{1.1 State of the art}}\\
+1 & Rows of Table~2 without a split: Gilardi, Atil, Pangakis and Wolken, Merdjanovska (Yahoo, ESCI). & Fixed & Split added for every number after checking each paper. Gilardi et al.\ use random samples with no split, which is now stated. Merdjanovska: SST-2 and SST-5 test, Yahoo test sample, ESCI sample (no split given in the paper). & Table~\ref{tab:sota} \\
+2 & Tian et al.\ row gives no number. & Fixed & Replaced with ECE values for GPT-3.5-turbo on TriviaQA: 0.140 for token probability and 0.047 for the best verbalised method. & Table~\ref{tab:sota} \\
+3 & APatt described as an ensemble, but no ensemble was used for Polish. & Fixed & Checked Sec.~4.1 of the paper: the five-model ensemble is used only for English, Polish uses a single Polish BERT. Description changed and the Polish rank added. & Table~\ref{tab:sota} \\
+4 & No row for the models we run. & Fixed & New row with Polish EQ-Bench scores of Bielik, Mistral-Nemo and PLLuM from the Bielik report. \todo{Add our PoC row.} & Table~\ref{tab:sota}, Item~\ref{it:sota} \\
+5 & ``No study checks\ldots'' claim is too broad. & Fixed & Narrowed: routing between LLMs and humans was studied, but on English, mostly binary or single-label tasks, with one signal per work. Our gap is the comparison of three signals on the same items for multilabel annotation in Polish with open-weight models. & Item~\ref{it:sota}, ``Space for research'' \\
+6 & Six suggested works. & Fixed (5 of 6) & Metadata checked. Added Xiong et al., Wang et al.\ (CHI), Gligori\'c et al., Geng et al.\ and Piskorski et al.\ (2025). Farquhar et al.\ is not added: it is about hallucinations in open question answering, and Xiong et al.\ covers the same comparison closer to our task. We also added eight further works on rerun consistency, uncertainty benchmarks, LLM annotation and our models (e.g.\ Lu et al., Song et al., Vashurin et al., Negi et al.). & Table~\ref{tab:sota}, Item~\ref{it:sota} \\
+\multicolumn{5}{@{}l}{\textit{1.2 Datasets}}\\
+7 & SemEval-2023 Task~3 has no licence and was taken from a third-party mirror (also 1.5 and required revision~1). & Fixed \todo{check} & \todo{cała akcja z licencją} & Items~\ref{it:datasets}, \ref{it:data-statement} \\
+8 & Per-label balance only as a figure; ``adequate support'' not defined. & Fixed \todo{check} & \todo{Per-label count table per split.} A label is reported on its own if it has at least 30 gold positives in the test split; the others are reported together as ``rare labels''. & Item~\ref{it:datasets}, App.~\ref{app:datasets} \\
+9 & Timed annotation sample not specified (required revision~4). & Fixed \todo{check} & \todo{40 SemEval PL and 40 SemEval EN paragraphs and 15 MIPD articles, each labelled by two team members with the definitions the models see, timed, by 9 Dec.} & Item~\ref{it:experiments} \\
+10 & Sizes of calibration and test splits and the rule for drawing them missing (required revision~4). & Fixed \todo{check} & \todo{Split table per source; whole articles only, seed 0; calibration items whose text also occurs in test are dropped.} & Item~\ref{it:datasets} \\
+11 & MIPD empty label sets are credible articles that were never annotated for techniques (required revision~5). & Fixed \todo{check} & \todo{Credibility label kept; main results on disinformative articles only, credible articles reported separately.} & Item~\ref{it:datasets} \\
+\multicolumn{5}{@{}l}{\textit{1.3 Solution concept and plan}}\\
+12 & Exact-set correctness is inflated by empty label sets; report per-label AUC and stratify by gold-empty and non-empty (also required revision~5). & Fixed \todo{check} & \todo{AUROC reported separately for gold-empty and non-empty items, plus a trivial control (fewer predicted techniques = more confident). AUROC per item and technique planned.} & Items~\ref{it:poc}, \ref{it:experiments} \\
+13 & Prompt language for English data not defined. & Fixed \todo{check} & \todo{Prompt table per source and language.} & Item~\ref{it:method} \\
+14 & Gemma~4 E2B is much smaller than the Polish 11--12B models (required revision~6). & Fixed & Replaced by Mistral-Nemo-Instruct-2407 (12B). \todo{Verify: Gemma~4 has no 12B variant.} & Item~\ref{it:method} \\
+15 & No compute estimate (required revision~6). & Fixed \todo{check} & \todo{Number of generations and GPU-hours from the throughput measured in the PoC.} & Items~\ref{it:experiments}, \ref{it:runtime} \\
+\multicolumn{5}{@{}l}{\textit{1.4 Text quality and references}}\\
+16 & Abbreviations not defined (required revision~8). & Fixed \todo{check} & Defined at first use in the State of the art. \todo{Check the rest of the report at the end.} & whole report \\
+17 & Models and vLLM not cited (required revision~8). & Fixed \todo{check} & Bielik, PLLuM, Mistral NeMo and vLLM added to the references. \todo{Cite them in the methodology.} & Item~\ref{it:method} \\
+18 & Three language errors. & Fixed & The three sentences were removed when the State of the art was rewritten. & Item~\ref{it:sota} \\
+\multicolumn{5}{@{}l}{\textit{1.5 Data statement}}\\
+19 & Data statement does not cover model outputs. & Fixed \todo{check} & \todo{Where raw outputs are stored, who has access, what is released (label decisions and probabilities by item ID, no text).} & Item~\ref{it:data-statement} \\
+\multicolumn{5}{@{}l}{\textit{Other required revisions, parallel review and topic alignment}}\\
+20 & Agree a division of roles with the sibling team (idczak\_twardowski\_wnek) and the supervisor (required revision~3). & \todo{} & \todo{Depends on the supervisor's written confirmation of independent work.} & \todo{} \\
+21 & Ethics paragraph; licence of each model (required revision~7). & Fixed \todo{check} & \todo{New ethics paragraph; licence of each model.} & Items~\ref{it:method}, \ref{it:data-statement} \\
+22 & Do not pool scores across the MIPD and SemEval tasks (required revision~9, parallel review~1). & Fixed & All results are reported separately for each source, model and prompt; no pooled score is computed. & Items~\ref{it:poc}, \ref{it:experiments} \\
+23 & How label sets are normalised before voting; whether all signals are calibrated on the same cases (required revision~10, parallel review~2). & Fixed \todo{check} & \todo{Each answer is turned into a fixed-order 0/1 vector over all techniques, and the vote is taken per technique. All signals score the same voted prediction and use the same calibration items.} & Item~\ref{it:method} \\
+24 & Operating point hedged with ``if feasible''; pre-register how it is chosen (topic alignment, parallel review~3). & Fixed \todo{check} & \todo{Rule stated before test results: on calibration data, the threshold with the highest coverage whose accepted items reach 95\% (also 90\% and 80\%) exact-set accuracy, with at least 50 accepted items. If no threshold qualifies, this is reported as a negative finding.} & Item~\ref{it:experiments} \\
+25 & Compute and hour-cost pilot (parallel review~3). & Fixed in part, rest deferred to Phase~3 & \todo{Compute measured in the PoC now; human hours come from the timed annotation sample (row 9).} & Item~\ref{it:runtime} \\
+26 & Add a meaningful negative control (additional evidence). & Fixed \todo{check} & \todo{Random scores, shuffled agreement scores and two trivial signals (number of predicted techniques, text length).} & Item~\ref{it:poc} \\
+27 & English SemEval adds compute on a card already rated D2 = 4 (topic alignment). & Answered & English is a secondary source with a smaller sample and is the first to be cut if compute runs short. \todo{check} & Item~\ref{it:datasets} \\
+\multicolumn{5}{@{}l}{\textit{Questions to answer in the rebuttal}}\\
+28 & How will self-consistency, verbalised confidence and log-probability be compared on identical items? & Answered & All signals score the same voted prediction on the same items, and thresholds are chosen on the same calibration items. & Items~\ref{it:method}, \ref{it:poc} \\
+29 & Annotation hours versus compute cost at the chosen operating point, per task. & Deferred to Phase~3 & Needs the timed annotation sample and the test runs. \todo{Method and pilot estimate stated.} & Item~\ref{it:experiments} \\
+\multicolumn{5}{@{}l}{\textit{Supervisor, mid-term meeting}}\\
+30 & LLMs are consistent across reruns, so checking self-consistency alone says little. & Accepted & \todo{Three new experiments: a simpler binary task (persuasion present or not) on the same texts, a direct check of how consistent the models are, and direct evidence of how weak the signal is.} The State of the art now covers works on rerun consistency. & Items~\ref{it:sota}, \ref{it:experiments} \\
+\end{longtable}
+\endgroup
 
 \section{Answers to the mid-term Q\&A questions}
 \label{app:qa}
