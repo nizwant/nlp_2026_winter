@@ -49,18 +49,18 @@
 
 \begin{abstract}
   \todo{Update the abstract and the title (still says Project Proposal) for Phase 2: PoC result, third model, revised research direction.}
-  Large language models (LLMs) are increasingly used to annotate text, but repeated agreement between model runs is useful for annotation routing only if it predicts correctness. This project tests whether self-consistency across five reruns can identify correct multilabel annotations of persuasion and manipulation techniques across English and Polish. We will evaluate Bielik, PLLuM and Gemma~4 on three data sources: Polish SemEval-2023 Task~3 paragraphs and Polish MIPD articles, with English SemEval-2023 Task~3 paragraphs as an additional source. Across language-appropriate prompt strategies, we will compare consistency with token log-probability, verbalised confidence and random routing. Unlike work that treats rerun variability as an outcome in itself, we assess whether agreement is diagnostic of error and whether it supports a practical cost--quality trade-off. Using held-out evaluation and calibration-only threshold selection, we will measure predictive performance, annotation coverage, quality, human review effort and inference cost, with uncertainty estimates. The project will deliver a reproducible evaluation pipeline, prompts and logging code, alongside consistency--correctness analyses and cost--quality routing curves. Repeated inference will use a performance-optimised vLLM setup, with runtime and GPU memory tracked. The study may establish that self-consistency is a useful routing signal or provide evidence that it offers no practical advantage over simpler alternatives.
+  Large language models (LLMs) are increasingly used to annotate text, but repeated agreement between model runs is useful for annotation routing only if it predicts correctness. This project tests whether self-consistency across five reruns can identify correct multilabel annotations of persuasion and manipulation techniques across English and Polish. We will evaluate Bielik, PLLuM and Gemma~4 on three data sources: Polish SemEval-2023 Task~3 paragraphs and Polish MIPD articles, with English SemEval-2023 Task~3 paragraphs as an additional source. Across language-appropriate prompt strategies, we will compare consistency with token log-probability, verbalised confidence and random routing. Unlike work that treats rerun variability as an outcome in itself, we assess whether agreement is diagnostic of error and whether it supports a practical cost-quality trade-off. Using held-out evaluation and calibration-only threshold selection, we will measure predictive performance, annotation coverage, quality, human review effort and inference cost, with uncertainty estimates. The project will deliver a reproducible evaluation pipeline, prompts and logging code, alongside consistency-correctness analyses and cost-quality routing curves. Repeated inference will use a performance-optimised vLLM setup, with runtime and GPU memory tracked. The study may establish that self-consistency is a useful routing signal or provide evidence that it offers no practical advantage over simpler alternatives.
 \end{abstract}
 
 \section{Introduction}
 \begin{enumerate}
 \item \textbf{Scientific goal of the project.}
-This study asks whether self-consistency across LLM reruns predicts correctness of multilabel annotations of persuasion and manipulation techniques in English and Polish texts and supports cost-effective human--model routing. H1: higher self-consistency distinguishes correct from incorrect predictions better than chance across models, data sources and prompting strategies. H2: at comparable annotation quality, consistency-based routing achieves greater automatic coverage than alternative confidence-based approaches, including cheaper single-run methods. We also evaluate risk--coverage trade-offs, human annotation effort saved and additional inference costs. Negative results are considered valid research outcomes.
+This study asks whether self-consistency across LLM reruns predicts correctness of multilabel annotations of persuasion and manipulation techniques in English and Polish texts and supports cost-effective human-model routing. H1: higher self-consistency distinguishes correct from incorrect predictions better than chance across models, data sources and prompting strategies. H2: at comparable annotation quality, consistency-based routing achieves greater automatic coverage than alternative confidence-based approaches, including cheaper single-run methods. We also evaluate risk-coverage trade-offs, human annotation effort saved and additional inference costs. Negative results are considered valid research outcomes.
 
 \todo{Revised research questions after the supervisor meeting (supervisor: LLMs are consistent, so checking self-consistency alone makes little sense). Add RQ3: does self-consistency give a useful signal on a simpler binary task (persuasion present / absent) on the same texts; RQ4: are the LLMs really self-consistent; RQ5: more direct evidence that self-consistency is a weak signal. Decide if H1/H2 stay.}
 
 \item \textbf{Significance of the project.}
-Annotation is costly, but LLMs can be consistently wrong. Repeated inference also adds compute cost, so improved routing must be compared with cheaper confidence signals. We evaluate self-consistency for multilabel text classification across English and Polish data, examining its practical cost--quality trade-off across languages and annotation tasks. Model comparisons are descriptive, not causal evidence about model size or language specialisation.
+Annotation is costly, but LLMs can be consistently wrong. Repeated inference also adds compute cost, so improved routing must be compared with cheaper confidence signals. We evaluate self-consistency for multilabel text classification across English and Polish data, examining its practical cost-quality trade-off across languages and annotation tasks. Model comparisons are descriptive, not causal evidence about model size or language specialisation.
 
 \newpage
 \item \textbf{Concept and work plan.}
@@ -108,8 +108,8 @@ Figure~\ref{fig:pipeline} summarises the workflow.
 \todo{Update the pipeline figure: Gemma 4 replaced by Mistral-Nemo; binary-task branch if added.}
 
 \textit{Three deliverables.}
-(i) Consistency--correctness analyses per model, dataset and supported label, with uncertainty estimates and confidence baselines.
-(ii) Risk--coverage and cost--quality curves, including comparison with single-run routing and a selected operating point (if feasible).
+(i) Consistency-correctness analyses per model, dataset and supported label, with uncertainty estimates and confidence baselines.
+(ii) Risk-coverage and cost-quality curves, including comparison with single-run routing and a selected operating point (if feasible).
 (iii) Reproducible prompts, code, settings and outputs; sensitive outputs remain private.
 
 \textit{Risks and responses.}
@@ -140,7 +140,7 @@ Validate outputs and recover failures (M); AUC and confidence comparisons (S); p
 16 Dec &
 Routing, calibration and bootstrap (S); GPU performance measurements (M); 20+ classified errors (T).\\
 23 Dec &
-Risk--coverage and cost analysis (S); results discussion (T); reproducibility tests (M).\\
+Risk-coverage and cost analysis (S); results discussion (T); reproducibility tests (M).\\
 30 Dec &
 Complete report draft (T); final figures and results (S); code and README audit (M).\\
 06 Jan &
@@ -153,7 +153,7 @@ Final results verification (S); report revision and presentation video (T); fina
 \label{tab:work-plan}
 \end{table}
 
-\todo{Plan for Phase 3 (2 Dec -- 13 Jan) with owners, including the new experiments.}
+\todo{Plan for Phase 3 (2 Dec - 13 Jan) with owners, including the new experiments.}
 
 
 \item \textbf{Approach and research methodology.}
@@ -177,15 +177,16 @@ On the same voted predictions, compare self-consistency with length-normalised t
 Report micro/macro-F1 and exact-set accuracy on valid predictions, plus failure rates. Evaluate ROC AUC for predicting exact-set correctness, supplemented by error-detection PR AUC. Analyse per-label correctness only with adequate support. Use paired document-level bootstrap 95\% confidence intervals and report spread across independent seed schedules.
 
 \textit{Routing evaluation.}
-Calibrate thresholds without test data, maximising coverage subject to 95\% accepted-item exact-set accuracy and a predeclared minimum accepted count; also examine 80\% and 90\% targets. Evaluate risk--coverage curves, accepted-only quality and final quality under ideal gold-based human correction on held-out data. Report infeasible targets instead of assuming coverage.
+Calibrate thresholds without test data, maximising coverage subject to 95\% accepted-item exact-set accuracy and a predeclared minimum accepted count; also examine 80\% and 90\% targets. Evaluate risk-coverage curves, accepted-only quality and final quality under ideal gold-based human correction on held-out data. Report infeasible targets instead of assuming coverage.
 
-\textit{Cost--benefit analysis.}
+\textit{Cost-benefit analysis.}
 Compare confidence signals on matched five-run predictions and complete policies against cheaper single-run baselines. Report coverage, quality, inference time and estimated human hours based on a timed sample from each dataset. Estimate net monetary cost using explicit labour and compute rates, including reruns and confidence queries; do not assume savings.
 
 \textit{Tools.}
 Use Python and a performance-optimised vLLM configuration on local NVIDIA GPUs, with a Dockerfile and Conda environment specification. Optimise inference throughput and memory use while preserving the fixed decoding settings required for reproducibility. Log versions, model settings, seeds, GPU memory, runtime and execution commands. No model fine-tuning is planned.
 
 \todo{Update methodology to what was actually built: third model, prompts table, engine (vLLM), signals incl.\ TF-IDF and controls, splits.}
+\todo{Moved from SOTA: in Prediction and self-consistency, the per-label majority vote is our setting (optionally cite \texttt{wang2023selfconsistency}; on Bielik calibration the vote beats a single sampled run but not the greedy run). In Routing evaluation, cite \texttt{geifman2017selective} for selective classification and say that we report accepted-item accuracy (= 1 $-$ risk) and coverage.}
 
 \begin{table*}[t]
 \centering
@@ -210,10 +211,11 @@ Work & Task / method & Data (language), split & Model & Result \\
   & micro-F1: XLM-R 0.608, GPT-4 0.467; macro-F1: XLM-R 0.128, GPT-4 0.212 \\
 \newcite{jose-greenstadt-2025-llms} & Zero-shot prompting, 25 techniques
   & SlavicNLP 2025 subtask 2 (PL), official test & GPT-4o-mini & micro-F1 0.419 (1st place), macro-F1 0.296 \\
+\newcite{piskorski-etal-2025-slavicnlp} & Shared task: binary detection and multilabel classification of 25 techniques
+  & SlavicNLP 2025 subtask 2 (PL parliamentary debates), official test, 729 paragraphs & XLM-R-base baseline; participant systems
+  & micro-F1: best 0.42, baseline 0.24; macro-F1: best 0.32, baseline 0.10 \\
 \hline
 \multicolumn{5}{@{}l}{\textit{Confidence of LLM outputs}}\\
-\newcite{wang2023selfconsistency} & Majority vote over 40 sampled answers
-  & GSM8K (EN), test & PaLM-540B & accuracy 0.744 (single answer: 0.565) \\
 \newcite{manakul-etal-2023-selfcheckgpt} & Agreement between samples to detect hallucinations
   & WikiBio GPT-3 (EN), all 1,908 sentences & GPT-3 & AUC-PR 0.934 (token log-prob: 0.832) \\
 \newcite{tian-etal-2023-just} & Model states its own confidence
@@ -221,8 +223,18 @@ Work & Task / method & Data (language), split & Model & Result \\
 \newcite{merdjanovska-etal-2026-evaluation} & Compares consistency, stated confidence and log-prob for classification
   & SST-2 test (872), SST-5 test (2,210), Yahoo test sample (6,000), ESCI sample (8,604, no split given) (EN), average & Qwen3-32B, no reasoning
   & AUROC: consistency 0.573, stated 0.661, log-prob 0.623 \\
-\newcite{geifman2017selective} & Model may abstain below a confidence threshold
-  & ImageNet, half of validation set held out & ResNet-50 & top-5 error 0.019 at coverage 0.594 \\
+\newcite{xiong2024can} & Compares verbalised confidence with consistency over 5 sampled answers
+  & GSM8K (EN), test & GPT-3.5 & failure-prediction AUROC: consistency 0.927, verbalised 0.548 \\
+\newcite{vashurin-etal-2025-benchmarking} & Benchmark of uncertainty methods: token probability, sample consistency, verbalised
+  & 11 tasks (QA, MT, summarisation; several languages), test subsets & Mistral-7B, StableLM and others
+  & PRR for 1-2 character answers: max.\ sequence probability 0.71, consistency 0.60-0.64 \\
+\hline
+\multicolumn{5}{@{}l}{\textit{Self-consistency of LLMs across reruns}}\\
+\newcite{lu-etal-2025-llm} & Self-consistency of LLM labels compared with agreement between human annotators
+  & MD-Agreement offensive tweets (EN), all 10,753 items (train, dev and test), zero-shot & GPT-4o and 11 other LLMs
+  & self-consistency $\kappa > 0.75$ on all subsets; GPT-4o F1 0.853 (full human agreement) vs.\ 0.571 (low agreement) \\
+\newcite{song-etal-2025-good} & Greedy decoding vs.\ 32 sampled runs, variance across runs
+  & MMLU-Redux (EN), re-annotated MMLU test subset & GPT-4-Turbo & std.\ of accuracy across runs 0.43 points \\
 \hline
 \multicolumn{5}{@{}l}{\textit{LLMs as annotators}}\\
 \newcite{gilardi2023chatgpt} & Zero-shot annotation compared with crowd workers
@@ -233,55 +245,112 @@ Work & Task / method & Data (language), split & Model & Result \\
   & TempoWiC (EN), test, 40\% of items labelled by LLM & ChatGPT (annotation), RoBERTa (classification) & macro-F1 0.569 (random split: 0.532) \\
 \newcite{pangakis2025keeping} & Consistency over at least 5 reruns (temperature 0.7)
   & 27 binary tasks (EN), 1000 held-out human-labelled items each & GPT-4 & accuracy with consistent labels 0.194 higher than the rest \\
+\newcite{negi-etal-2026-large} & Three LLM annotators; disagreement between them defers items to humans
+  & ASTE review sentences (EN), held-out test splits & Qwen3 4B-32B and others
+  & dropping 50\% lowest-agreement sentences: micro-F1 0.564 $\rightarrow$ 0.770 \\
+\newcite{gligoric-etal-2025-unconfident} & LLM verbalised confidence decides which items humans label, with valid confidence intervals
+  & politeness and stance: full datasets (5,480 / 2,300 items); media bias: random sample (2,000) (EN), no split & GPT-4o
+  & human labels needed reduced by over 25\% \\
+\hline
+\multicolumn{5}{@{}l}{\textit{Models used in this project}}\\
+\newcite{ociepa2025bielik} & Technical report of Bielik v3 with comparison to other open models
+  & Polish EQ-Bench (PL) & Bielik-11B v3, Mistral-Nemo-12B, PLLuM-12B
+  & score: 71.20 / 61.76 / 52.26 \\
 \hline
 \end{tabular}
-\caption{Published results of the 15 reviewed works. ST3 = subtask 3, 
+\caption{Published results of the 21 reviewed works. ST3 = subtask 3, 
 ECE = expected calibration error.}
 \label{tab:sota}
 \end{table*}
 
 \item \textbf{State of the art.}
 
-Our work is related to three research areas: detection of persuasion and manipulation techniques,
-confidence estimation for LLM outputs, and LLM-assisted annotation.
-Table~\ref{tab:sota} lists published numbers of 15 selected works with the dataset and split for each of them.
+Our work is related to four research areas: detection of persuasion and manipulation techniques,
+confidence of LLM outputs, self-consistency of LLMs across reruns and annotation with LLMs.
+Table~\ref{tab:sota} lists published numbers of 21 works with the dataset and split for each of them.
 
 \textit{Persuasion and manipulation detection.}
-On SemEval-2023 Task~3~\cite{piskorski-etal-2023-semeval}, which is our English and Polish source, the best fine-tuned models
-reach 0.376 test micro-F1 for English and 0.430 for Polish~\cite{purificato-navigli-2023-apatt,hromadka-etal-2023-kinitveraai},
-while macro-F1 stays below 0.18, so rare techniques are rarely detected.
-On MIPD~\cite{modzelewski-etal-2024-mipd}, fine-tuned Polish encoders reach a weighted F1 of 0.47.
-Prompted LLMs mostly have worse F1 scores than fine-tuned encoders, but detect rare persuasion and manipulation techniques better~\cite{hasanain-etal-2024-gpt} -
-a zero-shot chain-of-thought GPT-4o-mini prompt won a recent Polish persuasion shared task~\cite{jose-greenstadt-2025-llms}.
-We found no evaluation of open Polish LLMs on these tasks.
+On SemEval-2023 Task~3~\cite{piskorski-etal-2023-semeval}, which is our English and Polish source, the organisers baseline is a support vector machine (SVM) on n-grams.
+The best fine-tuned encoders reach a test micro-F1 of 0.376 for English and 0.430 for Polish~\cite{purificato-navigli-2023-apatt,hromadka-etal-2023-kinitveraai} -
+the Polish winner is XLM-R-large, a multilingual encoder fine-tuned on all languages together.
+Macro-F1 (the average F1 over techniques in which rare techniques count as much as frequent ones) stays below 0.18, so rare techniques are rarely detected.
+On MIPD~\cite{modzelewski-etal-2024-mipd} the Polish encoder HerBERT-large reaches a weighted F1 of 0.47.
+Prompted LLMs usually have a lower micro-F1 than fine-tuned encoders but a higher macro-F1, which means they find rare techniques better
+(\newcite{hasanain-etal-2024-gpt} shows this for GPT-4 on an Arabic propaganda dataset ArPro).
+In the SlavicNLP 2025 shared task~\cite{piskorski-etal-2025-slavicnlp} a zero-shot GPT-4o-mini prompt~\cite{jose-greenstadt-2025-llms}
+won on Polish parliamentary debates with a micro-F1 of 0.42 against 0.24 for a fine-tuned baseline model.
+None of these systems reports how confident it is in its labels and we found no evaluation of open Polish LLMs on these tasks.
+The only comparison of our three models was found in the Bielik report~\cite{ociepa2025bielik} - they tested them
+on Polish EQ-Bench (recognising and reasoning about emotions) where Bielik scored 71.20, Mistral-Nemo 61.76 and PLLuM 52.26 (measured by the Bielik authors).
 
 \textit{Confidence of LLM outputs.}
-Majority voting on outputs improves accuracy~\cite{wang2023selfconsistency},
-and consistency among samples detects hallucinations better than token log-probabilities~\cite{manakul-etal-2023-selfcheckgpt}.
-Verbalised confidence (e.g. "I am sure for 80\%") is also often better calibrated than token probabilities~\cite{tian-etal-2023-just}.
-However for text classification consistency over four samples was the weakest of these three methods (consistency, verbalised, token log-prob),
-partly because its scores take few distinct values~\cite{merdjanovska-etal-2026-evaluation} and verbalised and token log-probabilities give continuous-valued scores.
-We include work \newcite{geifman2017selective}, which introduces selective classification and risk-coverage terms for deep networks.
+There are three main ways to measure how confident an LLM is~\cite{geng-etal-2024-survey}:
+the probability of the generated tokens, agreement between several sampled answers (self-consistency),
+and confidence that the model states in words (verbalised confidence).
+Most works compare them with AUROC values (area under the ROC curve) which measures how well a model distinguishes correct answers from wrong ones.
+
+For long or open answers consistency works well:
+SelfCheckGPT~\cite{manakul-etal-2023-selfcheckgpt} finds hallucinated sentences better with agreement between samples than with token probability
+(0.934 vs.\ 0.832 AUC-PR i.e. area under the precision-recall curve)
+and on maths word problems (GSM8K) consistency over five samples reaches an AUROC of 0.927 vs 0.548 for verbalised confidence~\cite{xiong2024can}.
+Another work \newcite{tian-etal-2023-just} shows that verbalised confidence can be better calibrated than token probability:
+the expected calibration error (ECE - the gap between stated confidence and real accuracy) on TriviaQA drops from 0.140 to 0.047.
+
+However, for classification the picture is different.
+\newcite{merdjanovska-etal-2026-evaluation} compare the three signals on four English classification datasets and find that consistency is the weakest
+(AUROC 0.573 vs 0.661 for verbalised confidence vs 0.623 for token probability), partly because with few samples it takes only a few distinct values.
+The LM-Polygraph benchmark~\cite{vashurin-etal-2025-benchmarking} shows the same for very short answers:
+its prediction-rejection ratio (PRR) measures how much the quality of the kept answers improves when the least confident ones are rejected, compared with an ideal ranking.
+Token probability gets 0.71 and consistency methods 0.60-0.64 with self-consistency winning only for long answers.
+This setting is the closest to ours as our labels are short 0/1 decisions.
+
+\textit{Self-consistency of LLMs across reruns.}
+Agreement between runs can only be a useful signal if the runs differ.
+\newcite{atil-etal-2025-non} show that results change between runs even with temperature 0 and a fixed seed.
+However for short multiple-choice answers the differences are small:
+the standard deviation of accuracy over 32 sampled runs on MMLU-Redux is only 0.43 points for GPT-4-Turbo~\cite{song-etal-2025-good}.
+What's more, high agreement also does not mean that the answer is correct.
+For example, in binary classification of offensive tweets LLMs give the same answer across runs at different temperatures (Cohen's $\kappa$ above 0.75)
+even on tweets where annotators disagree (but the F1 of GPT-4o falls from 0.853 on tweets with full human agreement to 0.571 on tweets with low agreement~\cite{lu-etal-2025-llm}).
+This means that the models are consistent, but they are consistent also when they are wrong.
 
 \textit{LLMs as annotators.}
-LLMs can outperform crowd workers~\cite{gilardi2023chatgpt},
-but still their accuracy varies across reruns even with set seeds and settings~\cite{atil-etal-2025-non}.
-Most similar to our work, \newcite{pangakis2025keeping} rerun GPT-4 at least 5 times on 27 binary tasks
-and found that fully consistent labels are almost 20 percentage points more accurate than the rest.
+LLM annotation is cheaper than human crowd work and even can be more accurate:
+ChatGPT had about 25 points higher accuracy than workers from Amazon Mechanical Turk (MTurk) on four tweet and news tasks~\cite{gilardi2023chatgpt}.
+Still, LLM labels have to be checked against human labels for each task~\cite{ziems-etal-2024-large}
+and current guidelines recommend testing whether a prompt gives the same labels when it is run again or reworded~\cite{tornberg2024best}.
+Closest to our work is \newcite{pangakis2025keeping} where the authors rerun GPT-4 at least five times on 27 binary tasks.
+The results are promising: labels on which all runs agree are almost 20 points more accurate than the rest.
+
+Several works send only some items to humans:
+CoAnnotating~\cite{li-etal-2023-coannotating} uses the entropy of the LLM answers,
+\newcite{wang2024humanllm} train a verifier on LLM labels and explanations,
+and \newcite{gligoric-etal-2025-unconfident} use verbalised confidence which leads to needing over 25\% fewer human labels for equally accurate estimates.
+
+Another method is using ensemble: instead of one model, several models can vote.
+An ensemble of three smaller models agrees with human judges better than GPT-4 alone~\cite{verga2024replacing}.
+Another team~\cite{negi-etal-2026-large} worked on aspect sentiment triplet extraction (ASTE)
+and it turned out that dropping 50\% of sentences on which three LLM annotators agree least, raises micro-F1 from 0.564 to 0.770.
+Even there, items on which all three models agree are correct in only 50-80\% of cases.
 
 \textit{Space for research.}
-Evidence on rerun agreement comes from English with binary or single-label tasks,
-but no study checks how many items can be labelled automatically for a fixed accuracy (e.g. 95\%) across different routing methods (verbalised confidence, token log-probabilities, consistency).
-We test this for multilabel persuasion and manipulation annotation in Polish and English with open models.
+Routing items between an LLM and humans has been studied~\cite{li-etal-2023-coannotating,wang2024humanllm,gligoric-etal-2025-unconfident,negi-etal-2026-large},
+but on English data and mostly with binary or single-label tasks. Also each work tests only one confidence signal.
+The results on self-consistency are divergent:
+while self-consistency works well for long answers and reasoning~\cite{manakul-etal-2023-selfcheckgpt,xiong2024can},
+it is weaker than token probability for short labels~\cite{merdjanovska-etal-2026-evaluation,vashurin-etal-2025-benchmarking},
+and models are often consistent when they are wrong~\cite{lu-etal-2025-llm}.
+We did not find a study that compares self-consistency, token probability and verbalised confidence on the same dataset for multilabel annotation
+in Polish with open-weight models and which measures how many items can be accepted at a fixed accuracy - and this is a gap that we would like to fulfill.
 
-\todo{Extended SOTA: best current approaches to LLM annotation (e.g.\ ensembles / juries of several models, human--LLM pipelines), works on whether LLMs are self-consistent / deterministic, six works suggested in the review (Xiong 2024, Farquhar 2024, Wang 2024, Gligori\'c 2025, Geng 2024, Piskorski 2025), published numbers of our models, our PoC row. Rewrite the text to compare works and lead to the gap. Merge changes from \texttt{sota\_draft\_2.tex}.}
+\todo{Add a row with our PoC result to Table~\ref{tab:sota} once the PoC section is written.}
 
 
 
 \item \textbf{Datasets.}
 All three sources are READY: publicly available and downloaded; dataset sizes are summarised in Table~\ref{tab:datasets}. Label definitions and label frequencies are provided in Appendix~\ref{app:datasets} (Table~\ref{tab:labels}; Figure~\ref{fig:labels}). Polish data are primary; English SemEval is an additional source for cross-lingual comparison.
 
-\textit{SemEval-2023 Task~3}~\cite{piskorski-etal-2023-semeval} was created for a multilingual shared task on news genre, framing and persuasion techniques. It contains news and web articles (2020--mid~2022) from mainstream and alternative outlets on topics such as COVID-19, climate change, migration and the war in Ukraine. We use subtask~3: paragraph-level multilabel detection of 23 persuasion techniques grouped into six categories; only 19 occur in the English data. We downloaded the English and Polish data from the UIUC team's GitHub mirror\footnote{\url{https://github.com/yrf1/SemEval23-Task-3-UIUC-Team}}; it is used for research purposes only. Test gold labels are not public, so only train and dev are used; 16 Polish label rows without matching text are dropped.
+\textit{SemEval-2023 Task~3}~\cite{piskorski-etal-2023-semeval} was created for a multilingual shared task on news genre, framing and persuasion techniques. It contains news and web articles (2020-mid~2022) from mainstream and alternative outlets on topics such as COVID-19, climate change, migration and the war in Ukraine. We use subtask~3: paragraph-level multilabel detection of 23 persuasion techniques grouped into six categories; only 19 occur in the English data. We downloaded the English and Polish data from the UIUC team's GitHub mirror\footnote{\url{https://github.com/yrf1/SemEval23-Task-3-UIUC-Team}}; it is used for research purposes only. Test gold labels are not public, so only train and dev are used; 16 Polish label rows without matching text are dropped.
 
 \textit{MIPD}~\cite{modzelewski-etal-2024-mipd} was created to study manipulation and intention in Polish online disinformation. It contains 15,356 web articles (mean 767 words) from more than 400 public sources, including government sites, alternative media and conspiracy or propaganda websites. Five professional fact-checkers with at least three years of experience annotated the articles; two experts assessed each article, disagreements were resolved by discussion, and unresolved ``hard to say'' cases were excluded. Besides credibility, intention and thematic categories, articles carry 11 manipulation-technique labels, the only labels we use. We keep all articles; credible articles have empty label sets (76\%). The dataset is distributed on GitHub\footnote{\url{https://github.com/ArkadiusDS/MIPD}} under CC BY-NC-ND~4.0.
 
