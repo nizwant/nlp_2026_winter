@@ -44,7 +44,7 @@ from itertools import combinations
 
 import numpy as np
 from scipy.stats import spearmanr
-from self_consistency import OUT, runs_dir
+from self_consistency import OUT, micro_f1, runs_dir
 from sklearn.metrics import roc_auc_score
 
 from routing.semeval import ROOT, label_names, to_matrix
@@ -104,7 +104,10 @@ def analyse_sampled(t: dict, rng) -> dict:
                "control (-#techniques)": -n_vote.astype(float)}
     gold_empty = ~gold.any(1)
     out = {"n": len(correct), "dropped": t["n_dropped"], "exact_accuracy": round(float(correct.mean()), 3),
+           "vote_micro_f1": round(micro_f1(gold, vote), 3),
            "always_empty_accuracy": round(float(gold_empty.mean()), 3),
+           # how much of "exactly correct" is a correct "no technique"
+           "correct_both_empty_share": round(float(gold_empty[correct].mean()), 3),
            "agreement_all_same": round(float((h == 0).mean()), 3),
            "mean_pairwise_jaccard": round(float(t["jaccard"].mean()), 3), "auroc": {}}
     for name, s in signals.items():
