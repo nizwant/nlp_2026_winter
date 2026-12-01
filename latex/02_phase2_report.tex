@@ -199,8 +199,8 @@ Work & Task / method & Data (language), split & Model & Result \\
 \multicolumn{5}{@{}l}{\textit{Persuasion and manipulation detection}}\\
 \newcite{piskorski-etal-2023-semeval} & Shared task: multilabel detection of 23 techniques in paragraphs
   & SemEval-2023 T3 ST3 (EN, PL), official test & SVM baseline & micro-F1: EN 0.195, PL 0.179 \\
-\newcite{purificato-navigli-2023-apatt} & Ensemble of five fine-tuned encoders
-  & SemEval-2023 T3 ST3 (EN, PL), official test & APatt & micro-F1: EN 0.376 (1st place), PL 0.366 \\
+\newcite{purificato-navigli-2023-apatt} & EN: weighted ensemble of five fine-tuned encoders; PL: single Polish BERT
+  & SemEval-2023 T3 ST3 (EN, PL), official test & APatt & micro-F1: EN 0.376 (1st place), PL 0.366 (6th place) \\
 \newcite{hromadka-etal-2023-kinitveraai} & One model fine-tuned on all languages
   & SemEval-2023 T3 ST3 (PL, EN), official test & XLM-R-large & micro-F1: PL 0.430 (1st place), EN 0.362 \\
 \newcite{modzelewski-etal-2024-mipd} & Multilabel detection of 11 manipulation techniques in articles
@@ -217,26 +217,25 @@ Work & Task / method & Data (language), split & Model & Result \\
 \newcite{manakul-etal-2023-selfcheckgpt} & Agreement between samples to detect hallucinations
   & WikiBio GPT-3 (EN), all 1,908 sentences & GPT-3 & AUC-PR 0.934 (token log-prob: 0.832) \\
 \newcite{tian-etal-2023-just} & Model states its own confidence
-  & TriviaQA (EN), validation, 1000 questions & GPT-3.5-turbo & ECE reduced by a relative 50\% in many settings \\
+  & TriviaQA (EN), validation, 1000 questions & GPT-3.5-turbo & ECE: token probability 0.140, best verbalised (2-stage, top-2) 0.047 \\
 \newcite{merdjanovska-etal-2026-evaluation} & Compares consistency, stated confidence and log-prob for classification
-  & SST-2 and SST-5 test, Yahoo and ESCI samples (EN), average & Qwen3-32B
+  & SST-2 test (872), SST-5 test (2,210), Yahoo test sample (6,000), ESCI sample (8,604, no split given) (EN), average & Qwen3-32B, no reasoning
   & AUROC: consistency 0.573, stated 0.661, log-prob 0.623 \\
 \newcite{geifman2017selective} & Model may abstain below a confidence threshold
   & ImageNet, half of validation set held out & ResNet-50 & top-5 error 0.019 at coverage 0.594 \\
 \hline
 \multicolumn{5}{@{}l}{\textit{LLMs as annotators}}\\
 \newcite{gilardi2023chatgpt} & Zero-shot annotation compared with crowd workers
-  & 6183 tweets and news articles (EN) & ChatGPT & accuracy about 0.25 higher than MTurk \\
+  & 4 random samples, 6,183 tweets and news articles (EN), no split; gold from trained annotators & ChatGPT & accuracy about 0.25 higher than MTurk \\
 \newcite{atil-etal-2025-non} & Ten runs with temperature 0 and fixed seed
-  & MMLU college math (EN), 100 questions & GPT-4o & median accuracy 0.69 \\
+  & MMLU college math (EN), test, 100 questions, 5-shot & GPT-4o & median accuracy 0.69 over 10 runs \\
 \newcite{li-etal-2023-coannotating} & Splits items between LLM and humans by answer entropy
   & TempoWiC (EN), test, 40\% of items labelled by LLM & ChatGPT (annotation), RoBERTa (classification) & macro-F1 0.569 (random split: 0.532) \\
-\newcite{pangakis2025keeping} & Consistency over at least 5 reruns
-  & 27 tasks (EN), 1000 human-labelled items each & GPT-4 & accuracy with consistent labels 0.194 higher than the rest \\
+\newcite{pangakis2025keeping} & Consistency over at least 5 reruns (temperature 0.7)
+  & 27 binary tasks (EN), 1000 held-out human-labelled items each & GPT-4 & accuracy with consistent labels 0.194 higher than the rest \\
 \hline
 \end{tabular}
 \caption{Published results of the 15 reviewed works. ST3 = subtask 3, 
-\todo{Every row must name a split (review point 1).}
 ECE = expected calibration error.}
 \label{tab:sota}
 \end{table*}
