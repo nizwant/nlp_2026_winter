@@ -29,7 +29,7 @@
 % TODO marker for the Phase 2 draft, remove all before submission
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
-\title{Is LLM self-consistency a usable signal for routing annotation work?\\Project Proposal for NLP Course, Winter 2026/27}
+\title{Is LLM self-consistency a usable signal for routing annotation work?\\Phase 2 report for NLP Course, Winter 2026/27}
 % https://www.overleaf.com/project/63440c16442dba647b52a1ae
 \author{Tymoteusz Urban \\
   320665 \\
@@ -49,7 +49,7 @@
 \maketitle
 
 \begin{abstract}
-  \todo{Update the abstract and the title (still says Project Proposal) for Phase 2: PoC result, third model, revised research direction.}
+  \todo{Update the abstract for Phase 2: PoC result, third model, revised research direction.}
   Large language models (LLMs) are increasingly used to annotate text, but repeated agreement between model runs is useful for annotation routing only if it predicts correctness. This project tests whether self-consistency across five reruns can identify correct multilabel annotations of persuasion and manipulation techniques across English and Polish. We will evaluate Bielik, PLLuM and Gemma~4 on three data sources: Polish SemEval-2023 Task~3 paragraphs and Polish MIPD articles, with English SemEval-2023 Task~3 paragraphs as an additional source. Across language-appropriate prompt strategies, we will compare consistency with token log-probability, verbalised confidence and random routing. Unlike work that treats rerun variability as an outcome in itself, we assess whether agreement is diagnostic of error and whether it supports a practical cost-quality trade-off. Using held-out evaluation and calibration-only threshold selection, we will measure predictive performance, annotation coverage, quality, human review effort and inference cost, with uncertainty estimates. The project will deliver a reproducible evaluation pipeline, prompts and logging code, alongside consistency-correctness analyses and cost-quality routing curves. Repeated inference will use a performance-optimised vLLM setup, with runtime and GPU memory tracked. The study may establish that self-consistency is a useful routing signal or provide evidence that it offers no practical advantage over simpler alternatives.
 \end{abstract}
 
@@ -189,7 +189,7 @@ Use Python and a performance-optimised vLLM configuration on local NVIDIA GPUs, 
 \todo{Update methodology to what was actually built: third model, prompts table, engine (vLLM), signals incl.\ TF-IDF and controls, splits.}
 \todo{Moved from SOTA: in Prediction and self-consistency, the per-label majority vote is our setting (optionally cite \texttt{wang2023selfconsistency}; on Bielik calibration the vote beats a single sampled run but not the greedy run). In Routing evaluation, cite \texttt{geifman2017selective} for selective classification and say that we report accepted-item accuracy (= 1 $-$ risk) and coverage.}
 
-\begin{table*}[t]
+\begin{table*}[p]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -378,7 +378,70 @@ MIPD PL (article) & 15,356 & 15,356 & 11/11 & 544 & 76\% \\
 \todo{Label and length distributions (\texttt{img/eda\_*.pdf}), duplicates, leakage check between splits, comparison of the three sources (\texttt{notebooks/01\_eda.ipynb}, \texttt{outputs/eda/}).}
 
 \item \textbf{Proof of concept.}\label{it:poc}
-\todo{Pipeline end to end on SemEval PL pilot and calibration: task quality table, AUROC table per run and signal, routing results, figures \texttt{img/poc\_bielik\_calibration\_*}, frontier reference. Source: \texttt{outputs/runs/*/summary.json}, PLAN.md ``Findings from the PoC''.}
+The PoC runs the whole pipeline on real data (prompting, five reruns, voting, consistency scores, a negative control, routing) and tests the assumption the project rests on: that agreement between reruns tells correct annotations from wrong ones. Every number below is reproduced by three scripts in the repository.\footnote{\raggedright Generation: \texttt{scripts/semeval\_llm.py} with \texttt{--lang pl} or \texttt{en}, \texttt{--roles val --method list --samples 5 --temperature 1 --top-p 0.95 --top-k 64}, and without the sampling options for the greedy run. Analysis: \texttt{scripts/self\_consistency.py} and \texttt{scripts/consistency\_signals.py}; figure: \texttt{scripts/self\_consistency\_figure.py}; outputs in \texttt{outputs/self\_consistency/}.}
+
+\textit{Setup.}
+SemEval-2023 Task~3, subtask~3, validation split: 30\% of the training articles, drawn by whole article with seed~0 (PL: 617 paragraphs from 44 articles; EN: 2,682 from 134). The official dev split is kept untouched as the test set. Models: Bielik-11B v3~\cite{ociepa2025bielik}, PLLuM-12B~\cite{kocon2025pllum} and Mistral-NeMo-12B~\cite{mistral2024nemo}, all with 4-bit AWQ weights, run offline in vLLM~\cite{kwon2023efficient} on one 12\,GB GPU. One zero-shot prompt lists the technique definitions (23 for PL; 19 for EN, where four techniques are never annotated), and the answer is a JSON list constrained by a schema. Each paragraph gets five samples (temperature 1, top-$p$ 0.95, top-$k$ 64) and one greedy answer. The prediction is the per-technique majority vote~\cite{wang2023selfconsistency}. Disagreement is $H=\sum_{i<j} d_H(s_i,s_j)$, the Hamming distance between the 0/1 technique vectors summed over the ten pairs of samples ($H=0$: all five identical). We also compute the proposal's primary score, mean pairwise Jaccard similarity, and the frequency of the most common label set. The negative control is the number of techniques in the vote (fewer = more confident), which a single run also provides. Five samples took 2--9 minutes per model and language.
+
+\textit{Are the models self-consistent?}
+In our environment check, greedy decoding gave identical outputs across repeated runs and processes (Bielik), so at temperature~0 there is no disagreement to use. With sampling, all five answers agree on 45\%, 40\% and under 1\% of PL paragraphs for Bielik, PLLuM and Mistral-NeMo (EN: 44\%, 30\%, under 1\%). How consistent a model is depends on the model and on the decoding settings.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{img/poc_self_consistency.pdf}
+\caption{Correctness of the majority vote against the disagreement $H$ between five samples, SemEval-2023 Task~3 validation split (PL 617, EN 2,682 paragraphs; one EN paragraph with an unparseable Bielik answer is left out). Paragraphs are binned by $H$: $H=0$ alone if it holds at least 20 paragraphs, then five quantile bins. Points sit at the bin mean of $H$; bars are 95\% bootstrap confidence intervals. Agreement predicts exact-set accuracy (left), while micro-F1, the official metric, rises with disagreement (right).}
+\label{fig:poc-consistency}
+\end{figure*}
+
+\textit{Does agreement track correctness?}
+At first sight it does: for Bielik and PLLuM, exact-set accuracy of the vote falls from 0.69--0.84 at $H=0$ to almost zero for the least consistent paragraphs (Figure~\ref{fig:poc-consistency}, left). Micro-F1 moves the other way (right). Empty label sets explain both. 44\% (PL) and 59\% (EN) of paragraphs contain no technique, no vote beats always answering ``no technique'' on exact-set accuracy (Table~\ref{tab:poc-signals}), and 93--97\% of Bielik's and PLLuM's exactly correct paragraphs are correct empty sets. A unanimous answer is mostly a unanimous ``no technique'', which exact-set accuracy rewards and micro-F1 does not count.
+
+\begin{table}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\hline
+ & \multicolumn{3}{c}{PL (617)} & \multicolumn{3}{c}{EN (2,682)} \\
+ & B & P & M & B & P & M \\
+\hline
+Vote micro-F1 & 0.25 & 0.15 & 0.20 & 0.30 & 0.22 & 0.23 \\
+Vote exact-set accuracy & 0.40 & 0.41 & 0.07 & 0.47 & 0.43 & 0.09 \\
+All 5 samples agree & 45\% & 40\% & $<$1\% & 44\% & 30\% & $<$1\% \\
+\hline
+\multicolumn{7}{@{}l}{\textit{AUROC, all paragraphs}} \\
+Agreement ($-H$) & \textbf{0.82} & \textbf{0.84} & 0.71 & 0.83 & 0.86 & 0.69 \\
+Jaccard (primary) & 0.77 & 0.81 & 0.40 & 0.77 & 0.78 & 0.30 \\
+Modal-set frequency & \textbf{0.82} & \textbf{0.84} & 0.69 & 0.83 & 0.87 & 0.64 \\
+Control: fewer techniques & 0.81 & 0.77 & \textbf{0.93} & \textbf{0.87} & \textbf{0.88} & \textbf{0.93} \\
+\hline
+\multicolumn{7}{@{}l}{\textit{AUROC, paragraphs with a technique}} \\
+Agreement ($-H$) & \textbf{0.58} & \textbf{0.47} & 0.73 & \textbf{0.58} & \textbf{0.54} & 0.65 \\
+Jaccard (primary) & 0.36 & 0.39 & 0.53 & 0.48 & 0.41 & 0.45 \\
+Control: fewer techniques & 0.47 & 0.38 & \textbf{0.82} & 0.53 & 0.53 & \textbf{0.79} \\
+\hline
+Spearman $\rho$($H$, \#techniques) & 0.79 & 0.74 & 0.43 & 0.76 & 0.78 & 0.45 \\
+\hline
+\multicolumn{7}{@{}l}{\textit{Exact-set accuracy of the 20\% most confident}} \\
+5 runs, ranked by $-H$ & 0.69 & 0.76 & 0.18 & 0.78 & 0.84 & 0.18 \\
+1 greedy run, by control & 0.64 & 0.66 & 0.07 & 0.80 & 0.81 & 0.09 \\
+\hline
+\end{tabular}
+\caption{Self-consistency against a free control, SemEval-2023 Task~3 validation split. B = Bielik, P = PLLuM, M = Mistral-NeMo. AUROC for exact-set correctness of the vote (0.5 = chance; best per column in bold); 95\% bootstrap intervals are about $\pm$0.03 (PL) and $\pm$0.015 (EN) for B and P, wider for M. Always answering ``no technique'' scores 0.44 (PL) and 0.59 (EN) exact-set accuracy.}
+\label{tab:poc-signals}
+\end{table}
+
+\textit{Is agreement better than a free signal?}
+Table~\ref{tab:poc-signals} gives the area under the ROC curve (AUROC) for exact-set correctness, on all paragraphs and, following review point~12, on paragraphs whose gold set is not empty. In English, the control (review point~26) matches or beats every consistency score for all three models; for Bielik the intervals do not overlap (control 0.87 [0.85, 0.88], agreement 0.83 [0.82, 0.85]). In Polish it ties with agreement for Bielik, loses to it for PLLuM (0.77 vs.\ 0.84) and wins clearly for Mistral-NeMo. On paragraphs that contain a technique, the consistency scores of Bielik and PLLuM are close to or below chance (0.36--0.58): when these models agree there, they mostly agree on ``no technique'', so they are consistently wrong. Mistral-NeMo is the exception, but on those paragraphs its control is better still (0.82 and 0.79). $H$ scores higher than Jaccard because it grows with the number of predicted techniques (Spearman $\rho$ 0.43--0.79), so it partly measures the same thing as the control. An earlier version of the pipeline, with different prompts and splits (219 pilot and 1,002 calibration PL paragraphs, Bielik and PLLuM), gave the same ordering: Jaccard 0.61 against a control of 0.87--0.93 on calibration, 0.35 for PLLuM on paragraphs with a technique, and token probability of the voted set as the best model-based signal (0.80--0.84), still below the control.
+
+\textit{Does agreement pay for routing?}
+Accepting the 20\% of paragraphs a policy is most confident about, five runs ranked by agreement are exactly right on 0.69 and 0.76 of them (PL; Bielik, PLLuM) and on 0.78 and 0.84 (EN). One greedy run ranked by the control reaches 0.64 and 0.66 (PL) and 0.80 and 0.81 (EN). Five times the generations buy 5--10 points in Polish and $-2$ to $+3$ in English, and every policy stays far below the 90\% and 95\% targets. Mistral-NeMo answers are too poor to route (at most 0.18).
+
+\textit{Conclusion and next step.}
+Paragraph-level self-consistency is a weak signal. It mainly detects that the model answers ``no technique'', it is blind or inverted on paragraphs that contain persuasion, and its gain over a single run does not justify five runs. H1 holds only in the sense in which the free control satisfies it too; H2 is not supported at the paragraph level. A decision-level check points to a better signal. For Bielik, the probability of ``Yes'' from token log-probabilities, asked once per technique, ranks gold techniques far better than the share of the five samples that name them (macro AUROC over the 15 techniques with at least 10 positives: 0.77 vs.\ 0.60 in PL, 0.78 vs.\ 0.60 in EN), and averaging the two adds a little (0.78). We therefore move to (i) routing individual technique decisions instead of whole paragraphs~\cite{geifman2017selective}, (ii) token probability as the main model-based signal, and (iii) a logistic-regression combination of the control, agreement, token probability and text length, fitted on the validation split and tested on dev, which asks directly whether agreement adds anything once the cheap signals are in.
+
+\textit{Limitations.}
+Validation split only, one prompt and one sampling temperature. Mistral-NeMo over-predicts (a greedy run names 8.6 techniques per PL and 5.8 per EN paragraph, against 1.05 and 0.66 in gold), so its numbers describe a model that does not follow this prompt. The earlier pipeline's numbers come from different splits and are not directly comparable with the table.
 
 \item \textbf{Experiment plan and settings.}\label{it:experiments}
 \todo{Baselines from two method classes (TF-IDF + logistic regression, prompted LLMs), hyperparameters, splits, what we measure, routing rule, compute estimate. Analyses promised in the Q\&A (per-technique AUROC, equal set-size groups, greedy-only policy, temperature ablation, quantization check, PLLuM confidence wording, human reference).}
