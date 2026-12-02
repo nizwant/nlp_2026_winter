@@ -558,7 +558,38 @@ Items refer to the numbered points of Section~1.
 
 \section{Answers to the mid-term Q\&A questions}
 \label{app:qa}
-\todo{Table: 17 questions from \texttt{deliverables/qa.txt}; answer, change, place in the report.}
+Each question asked after the mid-term presentation is listed below in full, with our answer, the change it led to and the place in this report where it can be checked.
+Items refer to the numbered points of Section~1.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.4cm}p{5.0cm}p{4.9cm}p{2.6cm}p{2.2cm}@{}}
+\hline
+\# & Question & Answer & Change & Where \\
+\hline
+\endhead
+\hline
+\endfoot
+1 & You are probably about done with the English pilot by now - based on the results you got in the Polish pilot, what results did you expect in the English version? English has an even higher rate of the ``no technique'' label but maybe the English language itself makes it easier for the models to spot techniques. If you do have the results by now, were your guesses right? & \todo{Hint: EN val (2,682 paragraphs, 59\% empty) gives the same picture as PL; the control beats agreement for all three models and the routing gain of five runs disappears (Table~\ref{tab:poc-signals}).} & \todo{} & Item~\ref{it:poc}, Table~\ref{tab:poc-signals}, Figure~\ref{fig:poc-consistency} \\
+2 & Among paragraphs with techniques, agreement drops to 0.48 and stated confidence reaches 0.73. How will you report AUROC separately on empty and non-empty paragraphs, and is 156 paragraphs enough? & \todo{Hint: Table~\ref{tab:poc-signals} reports AUROC on paragraphs with a technique separately; val now has 343 (PL) and 1,095 (EN) of them; quote the bootstrap CIs.} & \todo{} & \todo{} \\
+3 & On slide 10 the AUROC of run agreement for Bielik changes from 0.57 (P1) to 0.70 (P2) just by changing the prompt, which is a bigger difference than between some of the signals. How will you choose the final prompt for the test runs without overfitting to the calibration data, and should the conclusion ``agreement is weaker than token probability'' be reported per prompt rather than as one general result? & \todo{} & \todo{} & \todo{} \\
+4 & On your last slide you said that in MIPD most texts actually contain a technique, so the model can't do well by just saying ``no technique.'' What do you expect run agreement to look like there, and what result would make you change your conclusion? & \todo{} & \todo{} & \todo{} \\
+5 & What was the biggest data or technical obstacle you ran into so far? & \todo{} & \todo{} & \todo{} \\
+6 & Running 11B--12B models on a 12GB GPU requires quantization (likely 4-bit). Have you checked whether quantization is distorting your token probability signal? & \todo{} & \todo{} & \todo{} \\
+7 & You say the runs often agree on the same wrong answer. Could some of that be the gold labels being off, so the model is consistently disagreeing with noisy annotators? Did you read a handful of those cases by hand to see who is right? & \todo{} & \todo{} & \todo{} \\
+8 & You target 95\% accuracy after routing, but humans also disagree a lot on 23 persuasion techniques. How accurate is a single human annotator against the gold labels? If humans are below 95\%, the target cannot be reached even when everything goes to a human. & \todo{} & \todo{} & \todo{} \\
+9 & Was the TF-IDF scorer trained on different paragraphs than the ones it is evaluated? Otherwise its score may be inflated. & \todo{} & \todo{} & \todo{} \\
+10 & You noticed that all five runs often make the exact same mistake. What temperature or sampling settings did you use, and could increasing the temperature make self-consistency a better confidence signal? & \todo{Hint: Item~\ref{it:poc} uses temperature 1, top-$p$ 0.95, top-$k$ 64; greedy reruns are identical, so temperature 0 gives no signal; a temperature ablation is still to be run.} & \todo{} & Item~\ref{it:poc} \\
+11 & Your current results concern getting the whole set of techniques correct. Have you checked whether self-consistency can identify reliable individual labels within paragraphs whose complete annotation is wrong? & \todo{Hint: decision-level check in Item~\ref{it:poc}: for Bielik, P(Yes) ranks gold techniques better than the vote share of five samples (macro AUROC 0.77 vs.\ 0.60 PL, 0.78 vs.\ 0.60 EN).} & \todo{} & Item~\ref{it:poc} \\
+12 & You found that PLUM always reported zero confidence. How would you tell whether it was expressing uncertainty or simply failing to understand the confidence question? & \todo{} & \todo{} & \todo{} \\
+13 & When a paragraph contains several persuasion techniques, how will you handle cases where the model is confident about some labels but uncertain about others? Can human annotators review only the uncertain predictions, or will they need to reassess the entire paragraph? & \todo{Hint: decision-level routing is the next step in Item~\ref{it:poc}.} & \todo{} & \todo{} \\
+14 & How do you compute Jaccard agreement when all runs predict no technique (0/0)? If that counts as perfect agreement, it favours the easy empty answers. & \todo{Hint: it counts as 1; Table~\ref{tab:poc-signals} therefore also reports AUROC on paragraphs with a technique, where agreement is close to or below chance.} & \todo{} & Table~\ref{tab:poc-signals} \\
+15 & Your baseline gives higher confidence to predictions with fewer techniques. Among paragraphs with the same number of predicted techniques, does agreement across the five runs help distinguish correct predictions from incorrect ones? & \todo{Hint: in \texttt{signals\_val.json}, AUROC of $-H$ within empty votes is 0.61--0.73 and within non-empty votes 0.60--0.76, but at most 7\% of non-empty votes are exactly right.} & \todo{} & \todo{} \\
+16 & At the same target accuracy, could a single model run using token probabilities for routing auto-accept as many paragraphs as your five-run voting setup? & \todo{Hint: Item~\ref{it:poc} compares five runs with one greedy run ranked by the control (not by token probability).} & \todo{} & Item~\ref{it:poc} \\
+17 & Right now a prediction only counts as correct if the model gets all 23 persuasion techniques in a paragraph right at once. Have you considered routing individual techniques instead of whole paragraphs, so the model can auto-label the easy ones and only send the uncertain ones to a human? & \todo{Hint: yes, decision-level routing is the first next step in Item~\ref{it:poc}.} & \todo{} & Item~\ref{it:poc} \\
+\end{longtable}
+\endgroup
 
 \section{Dataset details}
 \label{app:datasets}
