@@ -29,7 +29,7 @@
 % TODO marker for the Phase 2 draft, remove all before submission
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
-\title{Is LLM self-consistency a usable signal for routing annotation work?\\Project Proposal for NLP Course, Winter 2026/27}
+\title{Is LLM self-consistency a usable signal for routing annotation work?\\Phase 2 report for NLP Course, Winter 2026/27}
 % https://www.overleaf.com/project/63440c16442dba647b52a1ae
 \author{Tymoteusz Urban \\
   320665 \\
@@ -49,7 +49,7 @@
 \maketitle
 
 \begin{abstract}
-  \todo{Update the abstract and the title (still says Project Proposal) for Phase 2: PoC result, third model, revised research direction.}
+  \todo{Update the abstract for Phase 2: PoC result, third model, revised research direction.}
   Large language models (LLMs) are increasingly used to annotate text, but repeated agreement between model runs is useful for annotation routing only if it predicts correctness. This project tests whether self-consistency across five reruns can identify correct multilabel annotations of persuasion and manipulation techniques across English and Polish. We will evaluate Bielik, PLLuM and Gemma~4 on three data sources: Polish SemEval-2023 Task~3 paragraphs and Polish MIPD articles, with English SemEval-2023 Task~3 paragraphs as an additional source. Across language-appropriate prompt strategies, we will compare consistency with token log-probability, verbalised confidence and random routing. Unlike work that treats rerun variability as an outcome in itself, we assess whether agreement is diagnostic of error and whether it supports a practical cost-quality trade-off. Using held-out evaluation and calibration-only threshold selection, we will measure predictive performance, annotation coverage, quality, human review effort and inference cost, with uncertainty estimates. The project will deliver a reproducible evaluation pipeline, prompts and logging code, alongside consistency-correctness analyses and cost-quality routing curves. Repeated inference will use a performance-optimised vLLM setup, with runtime and GPU memory tracked. The study may establish that self-consistency is a useful routing signal or provide evidence that it offers no practical advantage over simpler alternatives.
 \end{abstract}
 
