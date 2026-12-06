@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .labels import MIPD_COLUMN_RENAMES, MIPD_LABELS, SEMEVAL_LABELS, SOURCES, labels_for
+from .labels import MIPD_COLUMN_RENAMES, MIPD_LABELS, SEMEVAL_LABELS, SOURCES, base_source, labels_for
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = Path(os.environ.get("ROUTING_DATA_DIR", REPO_ROOT / "data"))
@@ -45,8 +45,11 @@ def _load_semeval(source: str) -> pd.DataFrame:
     missing = set(SEMEVAL_LABELS) - set(df.columns)
     if missing:
         raise ValueError(f"{source}: label columns missing from the CSV: {sorted(missing)}")
-    df.insert(0, "item_id", source + ":" + df["article_id"] + ":" + df["paragraph_number"])
+    # derived sources keep the ids of their base source, so the split file and the runs can be joined
+    df.insert(0, "item_id", base_source(source) + ":" + df["article_id"] + ":" + df["paragraph_number"])
     df["truncated"] = False
+    if SOURCES[source]["task"] == "semeval_binary":
+        df["Persuasion"] = df[list(SEMEVAL_LABELS)].astype(int).max(axis=1)
     return df
 
 
@@ -90,7 +93,7 @@ def gold_matrix(items: pd.DataFrame, source: str) -> np.ndarray:
 
 def load_split(source: str) -> pd.DataFrame:
     """Read the committed split assignment (item_id, article_id, original_set, role)."""
-    path = DATA_DIR / "splits" / f"{source}.csv"
+    path = DATA_DIR / "splits" / f"{base_source(source)}.csv"
     if not path.exists():
         raise FileNotFoundError(f"{path} is missing; run `python -m routing.splits` first")
     return pd.read_csv(path, dtype=str)

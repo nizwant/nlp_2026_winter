@@ -106,4 +106,8 @@ def build_messages(source: str, prompt_id: str, text: str) -> list[dict[str, str
 def verbal_followup(source: str, prompt_id: str) -> str:
     """The follow-up turn that asks for stated confidence, in the instruction language."""
     language = instruction_language(source, prompt_id)
-    return Path(PROMPT_DIR / f"verbal.{language}.txt").read_text(encoding="utf-8").strip()
+    # a task can have its own wording (verbal_<task>.<lang>.txt), otherwise the shared one is used
+    path = PROMPT_DIR / f"verbal_{SOURCES[source]['task']}.{language}.txt"
+    if not path.exists():
+        path = PROMPT_DIR / f"verbal.{language}.txt"
+    return path.read_text(encoding="utf-8").strip()

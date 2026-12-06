@@ -1,0 +1,3 @@
+Powyżej znajduje się ocena, czy w tym tekście występuje technika perswazji. Jakie jest prawdopodobieństwo, że ta ocena jest poprawna?
+
+Odpowiedz wyłącznie obiektem JSON z jednym kluczem "confidence", którego wartością jest liczba całkowita od 0 do 100 (prawdopodobieństwo w procentach). Bez komentarza.

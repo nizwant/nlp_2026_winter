@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from .data import DATA_DIR, load_items
-from .labels import SOURCES, labels_for
+from .labels import MAIN_SOURCES, labels_for
 
 SEED = 0
 
@@ -151,7 +151,7 @@ def check_split(split: pd.DataFrame) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--sources", nargs="+", default=sorted(SOURCES), choices=sorted(SOURCES))
+    parser.add_argument("--sources", nargs="+", default=MAIN_SOURCES, choices=MAIN_SOURCES)
     args = parser.parse_args()
 
     out_dir = DATA_DIR / "splits"

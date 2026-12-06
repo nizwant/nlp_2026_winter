@@ -24,7 +24,7 @@ import numpy as np
 import yaml
 
 from .data import gold_matrix, load_role
-from .labels import SOURCES, labels_for
+from .labels import MAIN_SOURCES, labels_for
 from .prompts import PROMPT_DIR
 
 SETTINGS = {
@@ -102,7 +102,7 @@ def write(source: str) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("sources", nargs="*", default=sorted(SOURCES))
+    parser.add_argument("sources", nargs="*", default=MAIN_SOURCES)
     args = parser.parse_args()
     for source in args.sources:
         item_ids = write(source)

@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from routing import data, splits
-from routing.labels import SOURCES, labels_for
+from routing.labels import MAIN_SOURCES, SEMEVAL_LABELS, SOURCES, labels_for
 from routing.prompts import build_messages, technique_list
 
 needs_data = pytest.mark.skipif(
@@ -43,7 +43,7 @@ def test_prompt_variants_differ_only_in_instruction_language():
 
 
 @needs_data
-@pytest.mark.parametrize("source", sorted(SOURCES))
+@pytest.mark.parametrize("source", MAIN_SOURCES)
 def test_few_shot_prompt_alternates_examples_and_answers(source):
     from routing.engines import parse_decisions
     from routing.prompts import fewshot_examples
@@ -72,7 +72,7 @@ def test_text_with_dollar_signs_is_inserted_verbatim():
 
 
 @needs_data
-@pytest.mark.parametrize("source", sorted(SOURCES))
+@pytest.mark.parametrize("source", MAIN_SOURCES)
 def test_splits_are_disjoint_and_deterministic(source):
     first = splits.make_split(source)
     second = splits.make_split(source)
@@ -95,6 +95,18 @@ def test_splits_are_disjoint_and_deterministic(source):
 def test_polish_test_set_is_the_whole_dev_split():
     split = splits.make_split("semeval_pl")
     assert (split["role"] == "test").sum() == (split["original_set"] == "dev").sum() == 800
+
+
+@needs_data
+def test_binary_source_reuses_semeval_items_and_split():
+    binary = data.load_role("semeval_pl_binary", "pilot")
+    multi = data.load_role("semeval_pl", "pilot")
+    assert list(binary["item_id"]) == list(multi["item_id"])
+    # gold is 1 exactly when the paragraph has at least one of the 23 techniques
+    assert (binary["Persuasion"].to_numpy() == multi[list(SEMEVAL_LABELS)].max(axis=1).to_numpy()).all()
+    content = build_messages("semeval_pl_binary", "p1", "Przykładowy akapit.")[0]["content"]
+    assert '"Persuasion"' not in content and "- Persuasion (" in content
+    assert content.rstrip().endswith(">>>")
 
 
 @needs_data

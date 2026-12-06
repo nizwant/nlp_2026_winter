@@ -1,0 +1,39 @@
+Jesteś ekspertem w analizie technik perswazji w tekstach prasowych. Oceń, czy w podanym akapicie artykułu występuje jakakolwiek technika perswazji.
+
+Definicja (klucz, nazwa, definicja):
+$techniques
+
+Do technik perswazji należą:
+- język nacechowany emocjonalnie: używanie słów o silnym zabarwieniu emocjonalnym zamiast neutralnych, aby wpłynąć na odbiorcę;
+- etykietowanie, obraźliwe określenia: nazywanie osoby lub grupy obraźliwym albo pochlebnym określeniem (np. „zdrajcy”, „bohaterowie”) zamiast odnoszenia się do jej argumentów;
+- powtórzenie: wielokrotne powtarzanie tego samego hasła lub tezy, aby odbiorca uznał je za prawdziwe;
+- podawanie w wątpliwość: podważanie wiarygodności osoby, instytucji lub informacji bez przedstawienia dowodów;
+- wyolbrzymianie lub umniejszanie: przedstawianie sprawy jako znacznie poważniejszej albo znacznie mniej istotnej, niż jest w rzeczywistości;
+- odwołanie do strachu lub uprzedzeń: wzbudzanie lęku lub odwoływanie się do stereotypów, aby przekonać do jakiegoś stanowiska;
+- wymachiwanie flagą: uzasadnianie stanowiska dobrem narodu lub grupy, aby wzbudzić dumę i poczucie jedności zamiast krytycznego myślenia;
+- uproszczenie przyczynowe: sprowadzanie złożonego problemu do jednej przyczyny;
+- ucinanie dyskusji: sformułowanie, które ma zakończyć rozmowę i zniechęcić do zastanowienia się (np. „i tyle w temacie”, „nie ma o czym dyskutować”);
+- podważanie reputacji: atakowanie dobrego imienia osoby zamiast jej argumentów;
+- odwołanie do wartości: uzasadnianie stanowiska wartościami uznawanymi za oczywiście słuszne, takimi jak wolność, rodzina czy tradycja;
+- zaciemnianie, celowa niejasność: używanie mętnych, wieloznacznych sformułowań, aby uniknąć konkretnej odpowiedzi;
+- fałszywy dylemat lub brak wyboru: przedstawianie tylko dwóch możliwości, choć jest ich więcej (np. „albo jesteś z nami, albo przeciwko nam”);
+- odwracanie uwagi: wprowadzanie wątku niezwiązanego ze sprawą, aby odciągnąć uwagę od głównego tematu;
+- chochoł: przedstawianie stanowiska przeciwnika w zniekształconej, łatwiejszej do obalenia formie i atakowanie tej wersji;
+- odwołanie do autorytetu: uznawanie tezy za prawdziwą tylko dlatego, że popiera ją znana osoba lub instytucja;
+- wina przez skojarzenie: dyskredytowanie osoby lub pomysłu przez powiązanie z kimś lub czymś źle postrzeganym;
+- odwołanie do popularności: twierdzenie, że coś jest słuszne, bo tak myśli lub robi większość;
+- równia pochyła: twierdzenie, że jeden krok nieuchronnie doprowadzi do serii coraz gorszych konsekwencji;
+- odwołanie do czasu: przekonywanie, że trzeba działać natychmiast, bo później będzie za późno;
+- zarzut hipokryzji: odrzucanie argumentu dlatego, że jego autor sam postępuje niezgodnie z tym, co głosi;
+- slogany: krótkie, chwytliwe frazy, które zastępują argumentację;
+- „a u was…” (whataboutism): zamiast odnieść się do krytyki, wskazuje się podobne przewinienia krytykującego.
+
+Zasady:
+- Odpowiedz 1, jeśli w akapicie występuje co najmniej jedna technika perswazji; 0, jeśli nie występuje żadna.
+- Oceniaj wyłącznie treść akapitu, a nie własną wiedzę o temacie.
+- Odpowiedz wyłącznie obiektem JSON z jednym kluczem podanym w definicji i wartością 0 lub 1. Bez komentarza.
+
+Akapit:
+<<<
+$text
+>>>

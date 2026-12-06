@@ -1,0 +1,39 @@
+You are an expert in analysing persuasion techniques in news texts. Decide whether the given paragraph of an article contains any persuasion technique.
+
+Definition (key, name, definition):
+$techniques
+
+Persuasion techniques include:
+- loaded language: using words with strong emotional implications instead of neutral ones to influence the audience;
+- name calling or labelling: calling a person or group an insulting or flattering name (e.g. "traitors", "heroes") instead of addressing their arguments;
+- repetition: repeating the same slogan or claim many times so that the audience accepts it as true;
+- doubt: questioning the credibility of a person, institution or piece of information without evidence;
+- exaggeration or minimisation: presenting a matter as much more serious or much less important than it really is;
+- appeal to fear or prejudice: raising fear or playing on stereotypes to win support for a position;
+- flag waving: justifying a position by the good of the nation or group, to raise pride and unity instead of critical thinking;
+- causal oversimplification: reducing a complex problem to a single cause;
+- conversation killer: a phrase meant to end the discussion and discourage thinking (e.g. "end of story", "nothing to discuss");
+- questioning the reputation: attacking a person's good name instead of their arguments;
+- appeal to values: justifying a position by values seen as obviously right, such as freedom, family or tradition;
+- obfuscation: using vague, ambiguous wording to avoid a concrete answer;
+- false dilemma: presenting only two options when more exist (e.g. "you are either with us or against us");
+- red herring: bringing in an unrelated topic to draw attention away from the main issue;
+- straw man: presenting the opponent's position in a distorted, easier-to-refute form and attacking that version;
+- appeal to authority: treating a claim as true only because a well-known person or institution supports it;
+- guilt by association: discrediting a person or idea by linking it to someone or something viewed negatively;
+- appeal to popularity: claiming something is right because most people think or do so;
+- consequential oversimplification (slippery slope): claiming that one step will inevitably lead to a chain of ever worse consequences;
+- appeal to time: urging immediate action because later will be too late;
+- appeal to hypocrisy: rejecting an argument because its author does not act as they preach;
+- slogans: short, catchy phrases that replace argument;
+- whataboutism: instead of answering criticism, pointing to similar wrongdoing by the critic.
+
+Rules:
+- Answer 1 if the paragraph contains at least one persuasion technique; 0 if it contains none.
+- Judge only the content of the paragraph, not your own knowledge of the topic.
+- Answer only with a JSON object with the single key given in the definition and the value 0 or 1. No commentary.
+
+Paragraph:
+<<<
+$text
+>>>

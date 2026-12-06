@@ -1,0 +1,13 @@
+# Binary task on SemEval-2023 Task 3 paragraphs: 1 if the paragraph contains at least one of the
+# 23 persuasion techniques of subtask 3 (the gold label is the OR of the 23 technique labels).
+# The definition is general; the templates semeval_binary.{pl,en}.txt list the 23 techniques with
+# one sentence each, so that the model and the gold labels mean the same thing.
+Persuasion:
+  name_en: persuasion technique
+  name_pl: technika perswazji
+  def_en: >-
+    A rhetorical or psychological device used to influence the reader's opinion instead of only
+    informing them.
+  def_pl: >-
+    Zabieg retoryczny lub psychologiczny, którego celem jest wpłynięcie na opinię czytelnika,
+    a nie tylko przekazanie mu informacji.

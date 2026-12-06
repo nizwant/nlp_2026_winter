@@ -33,7 +33,7 @@ from sklearn.multiclass import OneVsRestClassifier
 from sklearn.pipeline import FeatureUnion, Pipeline
 
 from .data import REPO_ROOT, gold_matrix, load_items, load_split
-from .labels import SOURCES, labels_for
+from .labels import MAIN_SOURCES, labels_for
 from .metrics import auroc, task_quality
 from .splits import normalise
 
@@ -147,7 +147,7 @@ def run(source: str, roles: tuple[str, ...] = ("pilot", "calibration")) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("sources", nargs="*", default=sorted(SOURCES))
+    parser.add_argument("sources", nargs="*", default=MAIN_SOURCES)
     parser.add_argument("--roles", nargs="+", default=["pilot", "calibration"], choices=EVALUATION_ROLES)
     parser.add_argument("--allow-test", action="store_true", help="needed to score the test role")
     args = parser.parse_args()

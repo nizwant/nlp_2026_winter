@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 
 from .data import DATA_DIR, gold_matrix, load_role
-from .labels import SOURCES, labels_for
+from .labels import MAIN_SOURCES, SOURCES, labels_for
 from .prompts import _definitions
 
 ANNOTATION_DIR = DATA_DIR / "annotation"
@@ -40,7 +40,7 @@ def sample(source: str) -> list[str]:
     if path.exists():
         return pd.read_csv(path)["item_id"].tolist()
     pilot = load_role(source, "pilot").sort_values("item_id")
-    rng = np.random.default_rng([SEED, sorted(SOURCES).index(source)])
+    rng = np.random.default_rng([SEED, MAIN_SOURCES.index(source)])
     chosen = sorted(rng.choice(len(pilot), size=min(SAMPLE_SIZE[source], len(pilot)), replace=False))
     item_ids = pilot["item_id"].iloc[chosen].tolist()
     ANNOTATION_DIR.mkdir(parents=True, exist_ok=True)
@@ -168,12 +168,12 @@ def summary(source: str) -> dict | None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("source", nargs="?", choices=sorted(SOURCES))
+    parser.add_argument("source", nargs="?", choices=MAIN_SOURCES)
     parser.add_argument("--annotator", help="your initials; used in the file name")
     parser.add_argument("--summary", action="store_true", help="print times and agreement for all sources")
     args = parser.parse_args()
     if args.summary:
-        for source in sorted(SOURCES):
+        for source in MAIN_SOURCES:
             result = summary(source)
             if result is None:
                 print(f"{source}: no annotations yet")

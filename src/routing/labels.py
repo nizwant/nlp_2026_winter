@@ -40,6 +40,9 @@ MIPD_LABELS: tuple[str, ...] = (
     "QUOTE_MINING",
 )
 
+# Binary task on the same SemEval paragraphs: is any persuasion technique present at all?
+BINARY_LABELS: tuple[str, ...] = ("Persuasion",)
+
 # The released MIPD files spell this column without the final T.
 MIPD_COLUMN_RENAMES = {"MISLEADING_CLICKBAI": "MISLEADING_CLICKBAIT"}
 
@@ -47,8 +50,19 @@ SOURCES: dict[str, dict] = {
     "semeval_pl": {"labels": SEMEVAL_LABELS, "language": "pl", "task": "semeval", "unit": "paragraph"},
     "semeval_en": {"labels": SEMEVAL_LABELS, "language": "en", "task": "semeval", "unit": "paragraph"},
     "mipd": {"labels": MIPD_LABELS, "language": "pl", "task": "mipd", "unit": "article"},
+    # "base" is the source whose items, ids and split this one reuses
+    "semeval_pl_binary": {
+        "labels": BINARY_LABELS, "language": "pl", "task": "semeval_binary", "unit": "paragraph", "base": "semeval_pl",
+    },
 }
+
+# Sources with their own data and split (splits, few-shot examples, annotation, TF-IDF baseline)
+MAIN_SOURCES: tuple[str, ...] = ("mipd", "semeval_en", "semeval_pl")
 
 
 def labels_for(source: str) -> tuple[str, ...]:
     return SOURCES[source]["labels"]
+
+
+def base_source(source: str) -> str:
+    return SOURCES[source].get("base", source)
