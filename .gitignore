@@ -242,3 +242,5 @@ __marimo__/
 # outputs/runs/
 # data/raw/
 # outputs/baselines/
+logs/
+topic
