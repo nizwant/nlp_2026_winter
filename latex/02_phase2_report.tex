@@ -49,8 +49,16 @@
 \maketitle
 
 \begin{abstract}
-  \todo{Update the abstract for Phase 2: PoC result, third model, revised research direction.}
-  Large language models (LLMs) are increasingly used to annotate text, but repeated agreement between model runs is useful for annotation routing only if it predicts correctness. This project tests whether self-consistency across five reruns can identify correct multilabel annotations of persuasion and manipulation techniques across English and Polish. We will evaluate Bielik, PLLuM and Gemma~4 on three data sources: Polish SemEval-2023 Task~3 paragraphs and Polish MIPD articles, with English SemEval-2023 Task~3 paragraphs as an additional source. Across language-appropriate prompt strategies, we will compare consistency with token log-probability, verbalised confidence and random routing. Unlike work that treats rerun variability as an outcome in itself, we assess whether agreement is diagnostic of error and whether it supports a practical cost-quality trade-off. Using held-out evaluation and calibration-only threshold selection, we will measure predictive performance, annotation coverage, quality, human review effort and inference cost, with uncertainty estimates. The project will deliver a reproducible evaluation pipeline, prompts and logging code, alongside consistency-correctness analyses and cost-quality routing curves. Repeated inference will use a performance-optimised vLLM setup, with runtime and GPU memory tracked. The study may establish that self-consistency is a useful routing signal or provide evidence that it offers no practical advantage over simpler alternatives.
+  Large language models (LLMs) are often used to annotate text and self-consistency (agreement between repeated runs) of a model can be a way to decide which items still need a human.
+  We test whether this self-consistency predicts if a multilabel annotation of persuasion techniques is correct, and whether it helps to split the work between the model and human annotators.
+  We use Polish and English paragraphs from SemEval-2023 Task~3 and Polish MIPD articles, and three open models of similar size: Bielik-11B, PLLuM-12B and Mistral-NeMo-12B, all run in vLLM.
+  In our proof of concept each paragraph is labelled by a model five times and the answers are combined by a majority vote for each technique.
+  Agreement does separate correct from wrong votes (AUROC up to 0.84 in Polish and 0.86 in English), but
+  most of the signal comes from paragraphs where all runs answer ``no technique''; on paragraphs that contain persuasion, agreement is close to random.
+  Claude Opus~5.5 shows the same pattern on a pilot sample, so the weak signal is not only a matter of model size.
+  On the 20\% of paragraphs where the models are most confident, five runs are at most 10 points more accurate than a single run, and no method reaches the 90\% accuracy target.
+  In Phase~3 we will route single technique decisions instead of whole paragraphs, use token probability as the main model-based signal, test whether agreement adds anything to a combination of cheap signals, and check self-consistency on a simpler binary task (any persuasion or none).
+  The pipeline and prompts are released so that all results can be reproduced.
 \end{abstract}
 
 \section{Introduction}
@@ -58,7 +66,28 @@
 \item \textbf{Scientific goal of the project.}\label{it:goal}
 This study asks whether self-consistency across LLM reruns predicts correctness of multilabel annotations of persuasion and manipulation techniques in English and Polish texts and supports cost-effective human-model routing. H1: higher self-consistency distinguishes correct from incorrect predictions better than chance across models, data sources and prompting strategies. H2: at comparable annotation quality, consistency-based routing achieves greater automatic coverage than alternative confidence-based approaches, including cheaper single-run methods. We also evaluate risk-coverage trade-offs, human annotation effort saved and additional inference costs. Negative results are considered valid research outcomes.
 
-\todo{Revised research questions after the supervisor meeting (supervisor: LLMs are consistent, so checking self-consistency alone makes little sense). Add RQ3: does self-consistency give a useful signal on a simpler binary task (persuasion present / absent) on the same texts; RQ4: are the LLMs really self-consistent; RQ5: more direct evidence that self-consistency is a weak signal. Decide if H1/H2 stay.}
+\textit{Revised research questions.}
+After the Q\&A session and the meeting with the course coordinator, Dr Anna Wróblewska, we changed the focus of the project.
+She pointed out that LLMs are known to give the same answer in most reruns, so measuring self-consistency alone tells us little.
+The PoC partly agrees with this:
+Bielik and PLLuM give five identical answers on about 40--45\% of Polish paragraphs,
+and agreement does not carry more information than a trivial baseline (trusting the model more when it predicts fewer techniques, Item~\ref{it:poc}).
+To our two original hypotheses, i.e.:
+\begin{itemize}
+\item \textbf{RQ1:} Does higher self-consistency tell correct from wrong annotations better than chance?
+\item \textbf{RQ2:} Does routing by self-consistency let the model label more items than other confidence signals at the same quality?
+\end{itemize}
+we add three new questions (RQ stands for ``Research Question''):
+\begin{itemize}
+\item \textbf{RQ3:} Is self-consistency a useful signal on a simpler task?
+We ask the models only whether a paragraph contains any persuasion technique (yes or no) on the same SemEval texts.
+\item \textbf{RQ4:} How self-consistent are the models really?
+We measure how often the runs agree for each model, prompt and temperature, and how often they agree on a wrong answer.
+\item \textbf{RQ5:} Does agreement add anything to cheaper signals?
+We fit a logistic regression on the number of predicted techniques, text length and token probability, and check whether adding agreement makes it better.
+We also compare agreement with token probability for single technique decisions instead of whole paragraphs.
+\end{itemize}
+
 
 \item \textbf{Significance of the project.}\label{it:significance}
 Annotation is costly, but LLMs can be consistently wrong. Repeated inference also adds compute cost, so improved routing must be compared with cheaper confidence signals. We evaluate self-consistency for multilabel text classification across English and Polish data, examining its practical cost-quality trade-off across languages and annotation tasks. Model comparisons are descriptive, not causal evidence about model size or language specialisation.
@@ -258,8 +287,13 @@ Work & Task / method & Data (language), split & Model & Result \\
   & Polish EQ-Bench (PL) & Bielik-11B v3, Mistral-Nemo-12B, PLLuM-12B
   & score: 71.20 / 61.76 / 52.26 \\
 \hline
+\multicolumn{5}{@{}l}{\textit{This work (proof of concept, Item~\ref{it:poc})}}\\
+Ours & Zero-shot prompt, 5 sampled runs, per-technique vote; agreement between runs as confidence
+  & SemEval-2023 T3 ST3 (PL, EN), our validation split (617 / 2,682 paragraphs), not the official test & Bielik-11B v3, PLLuM-12B, Mistral-NeMo-12B (4-bit)
+  & vote micro-F1: PL 0.25 / 0.15 / 0.20, EN 0.30 / 0.22 / 0.23; AUROC of agreement for exact-set correctness, PL: 0.82 / 0.84 / 0.71 (control 0.81 / 0.77 / 0.93) \\
+\hline
 \end{tabular}
-\caption{Published results of the 21 reviewed works. ST3 = subtask 3, 
+\caption{Published results of the 21 reviewed works and our proof of concept (last row). ST3 = subtask 3, 
 ECE = expected calibration error.}
 \label{tab:sota}
 \end{table*}
@@ -344,7 +378,6 @@ and models are often consistent when they are wrong~\cite{lu-etal-2025-llm}.
 We did not find a study that compares self-consistency, token probability and verbalised confidence on the same dataset for multilabel annotation
 in Polish with open-weight models and which measures how many items can be accepted at a fixed accuracy - and this is a gap that we would like to fulfill.
 
-\todo{Add a row with our PoC result to Table~\ref{tab:sota} once the PoC section is written.}
 
 
 
@@ -474,7 +507,7 @@ Validation split only and one prompt; the temperature was varied only for Bielik
 \item \textbf{Experiment plan and settings.}\label{it:experiments}
 \todo{Baselines from two method classes (TF-IDF + logistic regression, prompted LLMs), hyperparameters, splits, what we measure, routing rule, compute estimate. Analyses promised in the Q\&A (per-technique AUROC, equal set-size groups, greedy-only policy, temperature ablation, quantization check, PLLuM confidence wording, human reference).}
 
-\textit{Revised research direction after the supervisor meeting.}
+\textit{Revised research direction.}
 \todo{To be written by a teammate. For each experiment: question, data, models, settings, metric, expected result, owner, date.}
 \begin{enumerate}
 \item \todo{Binary task: persuasion present / absent on the same texts; does self-consistency give a useful signal there?}
@@ -547,7 +580,7 @@ Items refer to the numbered points of Section~1.
 1 & Rows of Table~2 without a split: Gilardi, Atil, Pangakis and Wolken, Merdjanovska (Yahoo, ESCI). & Fixed & Split added for every number after checking each paper. Gilardi et al.\ use random samples with no split, which is now stated. Merdjanovska: SST-2 and SST-5 test, Yahoo test sample, ESCI sample (no split given in the paper). & Table~\ref{tab:sota} \\
 2 & Tian et al.\ row gives no number. & Fixed & Replaced with ECE values for GPT-3.5-turbo on TriviaQA: 0.140 for token probability and 0.047 for the best verbalised method. & Table~\ref{tab:sota} \\
 3 & APatt described as an ensemble, but no ensemble was used for Polish. & Fixed & Checked Sec.~4.1 of the paper: the five-model ensemble is used only for English, Polish uses a single Polish BERT. Description changed and the Polish rank added. & Table~\ref{tab:sota} \\
-4 & No row for the models we run. & Fixed & New row with Polish EQ-Bench scores of Bielik, Mistral-Nemo and PLLuM from the Bielik report. \todo{Add our PoC row.} & Table~\ref{tab:sota}, Item~\ref{it:sota} \\
+4 & No row for the models we run. & Fixed & New row with Polish EQ-Bench scores of Bielik, Mistral-Nemo and PLLuM from the Bielik report. Our PoC row added. & Table~\ref{tab:sota}, Item~\ref{it:sota} \\
 5 & ``No study checks\ldots'' claim is too broad. & Fixed & Narrowed: routing between LLMs and humans was studied, but on English, mostly binary or single-label tasks, with one signal per work. Our gap is the comparison of three signals on the same items for multilabel annotation in Polish with open-weight models. & Item~\ref{it:sota}, ``Space for research'' \\
 6 & Six suggested works. & Fixed (5 of 6) & Metadata checked. Added Xiong et al., Wang et al.\ (CHI), Gligori\'c et al., Geng et al.\ and Piskorski et al.\ (2025). Farquhar et al.\ is not added: it is about hallucinations in open question answering, and Xiong et al.\ covers the same comparison closer to our task. We also added eight further works on rerun consistency, uncertainty benchmarks, LLM annotation and our models (e.g.\ Lu et al., Song et al., Vashurin et al., Negi et al.). & Table~\ref{tab:sota}, Item~\ref{it:sota} \\
 \multicolumn{5}{@{}l}{\textit{1.2 Datasets}}\\
@@ -579,7 +612,7 @@ Items refer to the numbered points of Section~1.
 \multicolumn{5}{@{}l}{\textit{Questions to answer in the rebuttal}}\\
 28 & How will self-consistency, verbalised confidence and log-probability be compared on identical items? & Answered & All signals score the same voted prediction on the same items, and thresholds are chosen on the same calibration items. & Items~\ref{it:method}, \ref{it:poc} \\
 29 & Annotation hours versus compute cost at the chosen operating point, per task. & Deferred to Phase~3 & Needs the timed annotation sample and the test runs. \todo{Method and pilot estimate stated.} & Item~\ref{it:experiments} \\
-\multicolumn{5}{@{}l}{\textit{Supervisor, mid-term meeting}}\\
+\multicolumn{5}{@{}l}{\textit{Course coordinator, mid-term meeting}}\\
 30 & LLMs are consistent across reruns, so checking self-consistency alone says little. & Accepted & \todo{Three new experiments: a simpler binary task (persuasion present or not) on the same texts, a direct check of how consistent the models are, and direct evidence of how weak the signal is.} The State of the art now covers works on rerun consistency. & Items~\ref{it:sota}, \ref{it:experiments} \\
 \end{longtable}
 \endgroup
