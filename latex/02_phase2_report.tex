@@ -506,7 +506,7 @@ we ran Claude Opus~5.5 on the 219 pilot paragraphs of the earlier pipeline
 (SemEval PL, training split, 11 articles).
 For this sanity check we have used Opus through Claude Code CLI (effort ``low'', one-sentence system prompt, default sampling).
 It got the same zero-shot prompt and answer format as Bielik,
-and we again took five calls per paragraph and a majority vote per technique.\footnote{\raggedright Code and outputs of the earlier pipeline are on the \texttt{poc-pipeline} branch. Runs: \texttt{python -m routing.claude\_cli} and \texttt{python -m routing.decisions\_api}; analysis: \texttt{notebooks/03\_frontier\_reference.ipynb}.}
+and we again took five calls per paragraph and a majority vote per technique.\footnote{\raggedright Run and analysis: \texttt{scripts/frontier\_opus.py} (\texttt{run} and \texttt{analyze}); prompt, pilot paragraphs and answers in \texttt{data/frontier/}.}
 %
 Opus finds more of the techniques than Bielik on the same paragraphs
 (micro-F1 0.38 vs.\ 0.29, recall 0.57 vs.\ 0.38),

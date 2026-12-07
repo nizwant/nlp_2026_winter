@@ -1,0 +1,37 @@
+Jesteś ekspertem w analizie technik perswazji w tekstach prasowych. Oceń, które z poniższych technik perswazji występują w podanym akapicie artykułu.
+
+Techniki (klucz, nazwa, definicja):
+- Loaded_Language (język nacechowany emocjonalnie): Użycie słów i zwrotów o silnym zabarwieniu emocjonalnym (pozytywnym lub negatywnym), aby wpłynąć na odbiorców i przekonać ich, że argument jest słuszny.
+- Name_Calling-Labeling (etykietowanie, obraźliwe określenia): Przypisywanie osobie lub grupie nacechowanych etykiet, zwykle obraźliwych lub poniżających; określanie kogoś lub czegoś jako tego, czego odbiorcy się boją lub nienawidzą, albo przeciwnie, co uważają za pożądane lub kochają.
+- Repetition (powtórzenie): Wielokrotne użycie tego samego słowa, zwrotu, historii lub obrazu w nadziei, że samo powtarzanie przekona odbiorców.
+- Doubt (podawanie w wątpliwość): Podawanie w wątpliwość charakteru lub cech kogoś albo czegoś, aby zakwestionować jego ogólną wiarygodność lub jakość, zamiast rzeczowego argumentu na temat.
+- Exaggeration-Minimisation (wyolbrzymianie lub umniejszanie): Przedstawianie czegoś w przesadny sposób, jako większe, lepsze lub gorsze niż w rzeczywistości (np. „najlepszy z najlepszych”), albo umniejszanie znaczenia czegoś (np. twierdzenie, że obelga była tylko żartem), bagatelizowanie wypowiedzi oraz ignorowanie argumentów i zarzutów przeciwnika.
+- Appeal_to_Fear-Prejudice (odwołanie do strachu lub uprzedzeń): Promowanie lub odrzucanie idei przez wzbudzanie u odbiorców strachu albo niechęci wobec tej idei (np. przez wykorzystanie uprzedzeń) lub wobec jej alternatywy.
+- Flag_Waving (wymachiwanie flagą): Uzasadnianie lub promowanie idei przez odwołanie się do dumy grupy (np. narodu) albo przez podkreślanie korzyści dla tej właśnie grupy.
+- Causal_Oversimplification (uproszczenie przyczynowe): Wskazywanie jednej przyczyny zjawiska, które w rzeczywistości ma wiele przyczyn.
+- Conversation_Killer (ucinanie dyskusji): Słowa lub zwroty, które zniechęcają do krytycznego myślenia i merytorycznej dyskusji na dany temat. Często brzmią jak ludowa mądrość i mają zakończyć spór.
+- Questioning_the_Reputation (podważanie reputacji): Atak na reputację osoby lub grupy przez silnie negatywne twierdzenia na jej temat, skupione na podważeniu jej charakteru i postawy moralnej, a nie na argumentach dotyczących tematu.
+- Appeal_to_Values (odwołanie do wartości): Nadawanie wagi idei przez powiązanie jej z wartościami, które odbiorcy uważają za pozytywne (np. tradycja, religia, etyka, sprawiedliwość, wolność, demokracja, pokój, przejrzystość). Wartości te są przedstawiane jako autorytatywne uzasadnienie poparcia lub odrzucenia argumentu.
+- Obfuscation-Vagueness-Confusion (zaciemnianie, celowa niejasność): Użycie celowo niejasnych sformułowań, tak aby odbiorcy mogli je interpretować po swojemu.
+- False_Dilemma-No_Choice (fałszywy dylemat lub brak wyboru): Przedstawienie tylko dwóch możliwości lub stron, gdy w rzeczywistości jest ich więcej. W skrajnej postaci odbiorcom wskazuje się jedyne możliwe działanie, wykluczając każdy inny wybór.
+- Red_Herring (odwracanie uwagi): Odwrócenie uwagi odbiorców od głównego tematu przez wprowadzenie innego wątku.
+- Straw_Man (chochoł): Stwarzanie wrażenia, że obalono argument przeciwnika, podczas gdy właściwego argumentu nie podjęto, tylko zastąpiono go innym, zniekształconym.
+- Appeal_to_Authority (odwołanie do autorytetu): Nadawanie wagi twierdzeniu wyłącznie przez wskazanie, że jego źródłem jest osoba lub instytucja uznawana za autorytet, niezależnie od tego, czy rzeczywiście jest ona ekspertem w danej dziedzinie.
+- Guilt_by_Association (wina przez skojarzenie): Atakowanie przeciwnika lub działania przez skojarzenie go z grupą, działaniem albo pojęciem, które budzi u odbiorców silnie negatywne skojarzenia.
+- Appeal_to_Popularity (odwołanie do popularności): Uzasadnianie twierdzenia tym, że rzekomo „wszyscy” (lub zdecydowana większość) się z nim zgadzają albo że „nikt” mu nie zaprzecza.
+- Consequential_Oversimplification (równia pochyła): Odrzucenie idei nie przez ocenę jej zasadności, lecz przez twierdzenie, bez dowodu, że jej przyjęcie pociągnie za sobą kolejne, negatywnie oceniane następstwa.
+- Appeal_to_Time (odwołanie do czasu): Argument oparty na tym, że właśnie nadszedł czas na określone działanie; sama aktualność idei jest częścią argumentu. Wezwanie w rodzaju „działaj teraz!”.
+- Appeal_to_Hypocrisy (zarzut hipokryzji): Atak na reputację osoby lub grupy przez zarzucenie jej hipokryzji albo niekonsekwencji: wprost lub pośrednio, przez wskazanie sprzeczności między jej wcześniejszymi stanowiskami lub działaniami.
+- Slogans (slogany): Krótkie, chwytliwe hasło, które może zawierać etykietowanie i stereotypy. Slogany działają zwykle jako apel emocjonalny.
+- Whataboutism („a u was…” (whataboutism)): Zamiast odpowiedzi na krytyczne pytanie lub argument pada kontrpytanie wyrażające kontrzarzut, np. wytknięcie podwójnych standardów.
+
+Zasady:
+- Każdą technikę oceń osobno: 1, jeśli występuje w akapicie; 0, jeśli nie występuje.
+- Akapit może zawierać kilka technik albo żadnej.
+- Oceniaj wyłącznie treść akapitu, a nie własną wiedzę o temacie.
+- Odpowiedz wyłącznie obiektem JSON, w którym kluczami są klucze technik w podanej kolejności, a wartościami 0 lub 1. Bez komentarza.
+
+Akapit:
+<<<
+[PARAGRAPH]
+>>>
