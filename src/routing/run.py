@@ -378,6 +378,7 @@ def main() -> None:
     parser.add_argument("--concurrency", type=int, help="override the number of parallel requests")
     parser.add_argument("--limit", type=int, help="only the first N items")
     parser.add_argument("--run-name", help="override the run name")
+    parser.add_argument("--base-url", help="override the server address, e.g. http://127.0.0.1:12345/v1")
     parser.add_argument("--fake", action="store_true", help="use the built-in fake engine instead of a model")
     args = parser.parse_args()
 
@@ -396,6 +397,8 @@ def main() -> None:
         config["run_name"] += "_fake"
     if args.run_name:
         config["run_name"] = args.run_name
+    if args.base_url:
+        config["engine"]["base_url"] = args.base_url
 
     run_dir = asyncio.run(run(config))
     last = json.loads((run_dir / "meta.json").read_text(encoding="utf-8"))[-1]

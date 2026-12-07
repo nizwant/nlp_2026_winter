@@ -32,8 +32,12 @@ VLLM_BIN="${VLLM_BIN:-$HOME/envs/vllm/bin/vllm}"
 PYTHON="${PYTHON:-$HOME/envs/nlp-routing/bin/python}"
 export GPU_UTIL="${GPU_UTIL:-0.90}"  # the card is not shared with a desktop session here
 export HF_HUB_OFFLINE=1  # weights are downloaded on the login node, compute nodes may have no internet
+# A node has two GPUs, so another job (ours or someone else's) can run vLLM on the same node.
+# A port taken from the job id keeps our jobs apart and stays off the default port 8000.
+export PORT=$((10000 + SLURM_JOB_ID % 10000))
+URL="http://127.0.0.1:$PORT/v1"
 
-echo "job $SLURM_JOB_ID on $(hostname), models: $MODELS"
+echo "job $SLURM_JOB_ID on $(hostname), port $PORT, models: $MODELS"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 
 SERVER_PID=""
@@ -47,14 +51,14 @@ for MODEL in $MODELS; do
 
   # wait up to 20 minutes for the model to load
   for _ in $(seq 240); do
-    if curl -sf "http://127.0.0.1:8000/v1/models" > /dev/null; then break; fi
+    if curl -sf "$URL/models" > /dev/null; then break; fi
     if ! kill -0 "$SERVER_PID" 2>/dev/null; then echo "vLLM exited, see $LOG" >&2; exit 1; fi
     sleep 5
   done
-  curl -sf "http://127.0.0.1:8000/v1/models" > /dev/null || { echo "vLLM did not start in time" >&2; exit 1; }
+  curl -sf "$URL/models" > /dev/null || { echo "vLLM did not start in time" >&2; exit 1; }
 
   for ROLE in pilot calibration; do
-    "$PYTHON" -m routing.run "configs/${MODEL}.yaml" --source semeval_pl_binary --role "$ROLE" --prompt p1
+    "$PYTHON" -m routing.run "configs/${MODEL}.yaml" --source semeval_pl_binary --role "$ROLE" --prompt p1 --base-url "$URL"
     "$PYTHON" -m routing.analyze "outputs/runs/${MODEL}_semeval_pl_binary_${ROLE}_p1"
   done
 
