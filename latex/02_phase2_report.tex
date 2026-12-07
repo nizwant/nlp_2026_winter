@@ -437,6 +437,34 @@ Table~\ref{tab:poc-signals} gives the area under the ROC curve (AUROC) for exact
 \textit{Does agreement pay for routing?}
 Accepting the 20\% of paragraphs a policy is most confident about, five runs ranked by agreement are exactly right on 0.69 and 0.76 of them (PL; Bielik, PLLuM) and on 0.78 and 0.84 (EN). One greedy run ranked by the control reaches 0.64 and 0.66 (PL) and 0.80 and 0.81 (EN). Ranking five runs by the control and breaking its ties with $H$ is the best or near-best policy: 0.71 and 0.75 (PL), 0.85 and 0.85 (EN). Ranked by agreement, five times the generations buy 5--10 points in Polish and $-2$ to $+3$ in English (4--9 points with the tie-breaking policy), and every policy stays far below the 90\% and 95\% targets. Mistral-NeMo answers are too poor to route (at most 0.18).
 
+\textit{Frontier reference.}
+To check if the weak results are caused by the small size of our models
+we ran Claude Opus~5.5 on the 219 pilot paragraphs of the earlier pipeline
+(SemEval PL, training split, 11 articles).
+For this sanity check we have used Opus through Claude Code CLI (effort ``low'', one-sentence system prompt, default sampling).
+It got the same zero-shot prompt and answer format as Bielik,
+and we again took five calls per paragraph and a majority vote per technique.\footnote{\raggedright Runs: \texttt{python -m routing.claude\_cli} and \texttt{python -m routing.decisions\_api}; analysis: \texttt{notebooks/03\_frontier\_reference.ipynb}.}
+%
+Opus finds more of the techniques than Bielik on the same paragraphs
+(micro-F1 0.38 vs.\ 0.29, recall 0.57 vs.\ 0.38),
+but it does not get the whole label set right more often
+(exact-set accuracy 0.29 [0.14, 0.46] vs.\ 0.31 [0.20, 0.45]; 95\% bootstrap intervals over articles).
+Both models score below the trivial answer ``no technique'' (0.46).
+Of the 119 paragraphs that contain a technique, Opus gets the set exactly right for 7 and Bielik for 8.
+%
+Opus gives the same answer in all five calls for 57\% of paragraphs,
+so a large model is not always consistent either.
+Its agreement is still a weak signal of correctness:
+AUROC is 0.61 [0.54, 0.69] for mean pairwise Jaccard and 0.66 [0.60, 0.72] for modal-set frequency,
+while simply counting the predicted techniques gives 0.96 [0.93, 0.98]
+(Bielik on the same paragraphs: 0.57 and 0.89).
+So the weakness of self-consistency is not caused by model size.
+%
+We also tried gpt-6-luna through the OpenAI Decisions API.
+It returned exactly the same probabilities in all five repeats for every paragraph,
+so there was no agreement to measure, and we leave it out.
+%
+
 \textit{Conclusion and next step.}
 Paragraph-level self-consistency is a weak signal. It mainly detects that the model answers ``no technique'', it is blind or inverted on paragraphs that contain persuasion, and its gain over a single run does not justify five runs. H1 holds only in the sense in which the free control satisfies it too; H2 is not supported at the paragraph level. A decision-level check points to a better signal. For Bielik, the probability of ``Yes'' from token log-probabilities, asked once per technique, ranks gold techniques far better than the share of the five samples that name them (macro AUROC over the 15 techniques with at least 10 positives: 0.77 vs.\ 0.60 in PL, 0.78 vs.\ 0.60 in EN), and averaging the two adds a little (0.78). We therefore move to (i) routing individual technique decisions instead of whole paragraphs~\cite{geifman2017selective}, (ii) token probability as the main model-based signal, and (iii) a logistic-regression combination of the control, agreement, token probability and text length, fitted on the validation split and tested on dev, which asks directly whether agreement adds anything once the cheap signals are in.
 
