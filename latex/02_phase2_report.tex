@@ -105,13 +105,13 @@ Figure~\ref{fig:pipeline} summarises the workflow.
   branch/.style={stage,text width=2.65cm,font=\scriptsize},
   analysis/.style={branch,minimum height=1.55cm},
   flow/.style={-{Latex[length=1.6mm]},semithick,draw=black!65}]
-\node[stage] (data) {\textbf{Three gold-labelled data sources}\\SemEval English and Polish paragraphs; MIPD articles};
+\node[stage] (data) {\textbf{Three gold-labelled data sources}\\SemEval EN/PL paragraphs; MIPD articles\\Binary task on SemEval PL: any technique?};
 \node[stage,below=of data] (prompts) {\textbf{Three prompts}\\Polish/English zero-shot; Polish few-shot};
-\node[stage,below=of prompts] (runs) {\textbf{Three models; five reruns per batch}\\Three independent seed schedules};
+\node[stage,below=of prompts] (runs) {\textbf{Three models; five reruns per batch}\\Bielik, PLLuM, Mistral-NeMo (4-bit, vLLM)};
 \node[analysis,below=6mm of runs.south,xshift=-1.8cm] (prediction)
   {\textbf{Final prediction}\\Per-label majority vote\\Five valid outputs required};
 \node[analysis,below=6mm of runs.south,xshift=1.8cm] (signals)
-  {\textbf{Confidence scores}\\Pairwise Jaccard; exact-set\\Log-probability; verbalised};
+  {\textbf{Confidence scores}\\Agreement; log-prob;\\verbalised; control:\\no.\ of techniques};
 \node[stage,below=5mm of prediction.south,xshift=1.8cm] (routing)
   {\textbf{Calibration-only threshold selection}\\Target: 95\% accepted-item accuracy};
 \node[branch,fill=green!7,below=7mm of routing.south,xshift=-1.8cm]
@@ -134,8 +134,6 @@ Figure~\ref{fig:pipeline} summarises the workflow.
 \caption{Planned annotation-routing pipeline. Thresholds are calibrated without test labels; human correction is simulated with gold labels.}
 \label{fig:pipeline}
 \end{figure}
-
-\todo{Update the pipeline figure: Gemma 4 replaced by Mistral-Nemo; binary-task branch if added.}
 
 \textit{Three deliverables.}
 (i) Consistency-correctness analyses per model, dataset and supported label, with uncertainty estimates and confidence baselines.
