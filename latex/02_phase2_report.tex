@@ -382,7 +382,8 @@ in Polish with open-weight models and which measures how many items can be accep
 \item \textbf{Datasets.}\label{it:datasets}
 All three sources are READY: publicly available and downloaded; dataset sizes are summarised in Table~\ref{tab:datasets}. Label definitions and label frequencies are provided in Appendix~\ref{app:datasets} (Table~\ref{tab:labels}; Figure~\ref{fig:labels}). Polish data are primary; English SemEval is an additional source for cross-lingual comparison.
 
-\textit{SemEval-2023 Task~3}~\cite{piskorski-etal-2023-semeval} was created for a multilingual shared task on news genre, framing and persuasion techniques. It contains news and web articles (2020-mid~2022) from mainstream and alternative outlets on topics such as COVID-19, climate change, migration and the war in Ukraine. We use subtask~3: paragraph-level multilabel detection of 23 persuasion techniques grouped into six categories; only 19 occur in the English data. We downloaded the English and Polish data from the UIUC team's GitHub mirror\footnote{\url{https://github.com/yrf1/SemEval23-Task-3-UIUC-Team}}; it is used for research purposes only. Test gold labels are not public, so only train and dev are used; 16 Polish label rows without matching text are dropped.
+\textit{SemEval-2023 Task~3}~\cite{piskorski-etal-2023-semeval} was created for a multilingual shared task on news genre, framing and persuasion techniques. It contains news and web articles (2020-mid~2022) from mainstream and alternative outlets on topics such as COVID-19, climate change, migration and the war in Ukraine. We use subtask~3: paragraph-level multilabel detection of 23 persuasion techniques grouped into six categories; only 19 occur in the English data. We downloaded the English and Polish data from the UIUC team's GitHub mirror\footnote{\url{https://github.com/yrf1/SemEval23-Task-3-UIUC-Team}}; it is used for research purposes only. Test gold labels are not public, so only train and dev are used.
+In the Polish train split 16 paragraphs were glued to the previous line of the text file; we split them back using their IDs from the label file, so no paragraph is lost.
 
 \textit{MIPD}~\cite{modzelewski-etal-2024-mipd} was created to study manipulation and intention in Polish online disinformation. It contains 15,356 web articles (mean 767 words) from more than 400 public sources, including government sites, alternative media and conspiracy or propaganda websites. Five professional fact-checkers with at least three years of experience annotated the articles; two experts assessed each article, disagreements were resolved by discussion, and unresolved ``hard to say'' cases were excluded. Besides credibility, intention and thematic categories, articles carry 11 manipulation-technique labels, the only labels we use. We keep all articles; credible articles have empty label sets (76\%). The dataset is distributed on GitHub\footnote{\url{https://github.com/ArkadiusDS/MIPD}} under CC BY-NC-ND~4.0.
 
@@ -395,7 +396,7 @@ All three sources are READY: publicly available and downloaded; dataset sizes ar
 Source (unit) & Docs & Items & Labels & Med.\ words & Empty \\
 \hline
 SemEval EN (paragraph) & 536 & 12,625 & 19/23 & 28 & 61\% \\
-SemEval PL (paragraph) & 194 & 3,094 & 23/23 & 39 & 47\% \\
+SemEval PL (paragraph) & 194 & 3,110 & 23/23 & 39 & 47\% \\
 MIPD PL (article) & 15,356 & 15,356 & 11/11 & 544 & 76\% \\
 \hline
 \end{tabular}
@@ -403,10 +404,41 @@ MIPD PL (article) & 15,356 & 15,356 & 11/11 & 544 & 76\% \\
 \label{tab:datasets}
 \end{table}
 
-\todo{Official SemEval access and terms; 3,110 PL paragraphs (16 rows recovered); MIPD credibility filter and 2,000-word rule; split table and drawing rule; per-label counts per split (review points 7, 8, 10, 11, 29).}
+\todo{Official SemEval access and terms; MIPD credibility filter and 2,000-word rule; split table and drawing rule; per-label counts per split (review points 7, 8, 10, 11, 29).}
 
 \item \textbf{Exploratory data analysis.}\label{it:eda}
-\todo{Label and length distributions (\texttt{img/eda\_*.pdf}), duplicates, leakage check between splits, comparison of the three sources (\texttt{notebooks/01\_eda.ipynb}, \texttt{outputs/eda/}).}
+All numbers below come from \texttt{notebooks/03\_eda.ipynb}.
+For SemEval we use the same split as the PoC:
+the official dev split is our test set,
+and the official train split is divided by whole articles (seed~0) into \textit{val} (30\%, for choosing prompts and thresholds) and \textit{pool} (the rest).
+In Polish this gives 1,693 / 617 / 800 paragraphs (pool / val / dev), while in English its 6,816 / 2,682 / 3,127.
+MIPD keeps its official train / validation / test split (10,749 / 3,086 / 1,521 articles).
+
+\textit{Labels.}
+All three sources have long tails with rare techniques (Figure~\ref{fig:labels}, Table~\ref{tab:label-counts}).
+The most common techniques in Polish are Name Calling, Loaded Language and Doubt. In English Loaded Language is the most popular one and Repetition is much more common than in Polish.
+Only 11 of 23 Polish, 9 of 19 English and 8 of 11 MIPD techniques have at least 30 positives in the test split, so only these are displayed by its own in the results -
+the rest are reported together as rare techniques.
+Big issue are empty labels: as much as 47\% of Polish and 61\% of English paragraphs have no technique.
+In MIPD 76\% of articles are empty, but 89\% of them are marked as "credible" articles, which were never annotated for techniques.
+Among disinformative articles only 26\% are empty and 55\% have two or more techniques (in SemEval it is 25\% for Polish and 15\% for English).
+This means that a model that always answers ``no technique'' gets an exact-set accuracy of 0.44 on Polish val and 0.47 on Polish dev (English: 0.59 and 0.64),
+so every result has to be compared against this baseline.
+
+\textit{Length.}
+SemEval paragraphs are short (median 39 words in Polish, 28 in English), while MIPD articles are way longer and have a median of 544 words and up to 25 thousand (Figure~\ref{fig:length}).
+Importantly, in SemEval longer paragraphs contain more techniques (Spearman $\rho$ 0.45 in Polish, 0.35 in English; median 27 words without a technique vs.\ 50 with one in Polish).
+Because of that text length is one of our trivial controls: on its own it says a lot about whether an empty answer is right.
+In MIPD there is no such link ($\rho$ = 0.03).
+
+\textit{Duplicates and leakage.}
+First of all, no article appears in more than one split, because all splits are drawn by whole articles.
+However, we compared the texts themselves, and after lowercasing and removing extra whitespaces it turned out that
+in Polish 17 paragraphs repeat (6 distinct texts, mostly short headings such as ``Plus tygodnia'', all with the same labels),
+and in English 1,088 paragraphs repeat; most of those are just small phrases from one of the websites (``Email *'', ``Take our poll -- story continues below'') with a median of 10 words and 93\% without a technique (but 30 of the repeated texts have different gold labels in different places).
+Across splits, 3 Polish and 156 English pool or val paragraphs have the same text as a dev paragraph; 153 of these 159 have no technique.
+We keep them, because they are a tiny share of the data and almost all of them are empty template text fragments, so the leakage cannot help a model find techniques.
+As for MIPD, it has no repeated articles.
 
 \item \textbf{Proof of concept.}\label{it:poc}
 The PoC runs the whole pipeline on real data (prompting, five reruns, voting, consistency scores, a negative control, routing) and tests the assumption the project rests on: that agreement between reruns tells correct annotations from wrong ones. Every number below is reproduced by three scripts in the repository.\footnote{\raggedright Generation: \texttt{scripts/semeval\_llm.py} with \texttt{--lang pl} or \texttt{en}, \texttt{--roles val --method list --samples 5 --temperature 1 --top-p 0.95 --top-k 64}, and without the sampling options for the greedy run. Analysis: \texttt{scripts/self\_consistency.py} and \texttt{scripts/consistency\_signals.py}; figure: \texttt{scripts/self\_consistency\_figure.py}; outputs in \texttt{outputs/self\_consistency/}.}
@@ -474,7 +506,7 @@ we ran Claude Opus~5.5 on the 219 pilot paragraphs of the earlier pipeline
 (SemEval PL, training split, 11 articles).
 For this sanity check we have used Opus through Claude Code CLI (effort ``low'', one-sentence system prompt, default sampling).
 It got the same zero-shot prompt and answer format as Bielik,
-and we again took five calls per paragraph and a majority vote per technique.\footnote{\raggedright Runs: \texttt{python -m routing.claude\_cli} and \texttt{python -m routing.decisions\_api}; analysis: \texttt{notebooks/03\_frontier\_reference.ipynb}.}
+and we again took five calls per paragraph and a majority vote per technique.\footnote{\raggedright Code and outputs of the earlier pipeline are on the \texttt{poc-pipeline} branch. Runs: \texttt{python -m routing.claude\_cli} and \texttt{python -m routing.decisions\_api}; analysis: \texttt{notebooks/03\_frontier\_reference.ipynb}.}
 %
 Opus finds more of the techniques than Bielik on the same paragraphs
 (micro-F1 0.38 vs.\ 0.29, recall 0.57 vs.\ 0.38),
@@ -583,10 +615,10 @@ Items refer to the numbered points of Section~1.
 6 & Six suggested works. & Fixed (5 of 6) & Metadata checked. Added Xiong et al., Wang et al.\ (CHI), Gligori\'c et al., Geng et al.\ and Piskorski et al.\ (2025). Farquhar et al.\ is not added: it is about hallucinations in open question answering, and Xiong et al.\ covers the same comparison closer to our task. We also added eight further works on rerun consistency, uncertainty benchmarks, LLM annotation and our models (e.g.\ Lu et al., Song et al., Vashurin et al., Negi et al.). & Table~\ref{tab:sota}, Item~\ref{it:sota} \\
 \multicolumn{5}{@{}l}{\textit{1.2 Datasets}}\\
 7 & SemEval-2023 Task~3 has no licence and was taken from a third-party mirror (also 1.5 and required revision~1). & Fixed \todo{check} & \todo{cała akcja z licencją, potwierdzenie od Soveatin} & Items~\ref{it:datasets}, \ref{it:data-statement} \\
-8 & Per-label balance only as a figure; ``adequate support'' not defined. & Fixed \todo{check} & \todo{Per-label count table per split.} A label is reported on its own if it has at least 30 gold positives in the test split; the others are reported together as ``rare labels''. & Item~\ref{it:datasets}, App.~\ref{app:datasets} \\
+8 & Per-label balance only as a figure; ``adequate support'' not defined. & Fixed & Per-label count table per split (Table~\ref{tab:label-counts}). A label is reported on its own if it has at least 30 gold positives in the test split; the others are reported together as ``rare labels''. & Item~\ref{it:eda}, Table~\ref{tab:label-counts} \\
 9 & Timed annotation sample not specified (required revision~4). & Fixed \todo{check} & \todo{40 SemEval PL and 40 SemEval EN paragraphs and 15 MIPD articles, each labelled by two team members with the definitions the models see, timed, by 9 Dec.} & Item~\ref{it:experiments} \\
-10 & Sizes of calibration and test splits and the rule for drawing them missing (required revision~4). & Fixed \todo{check} & \todo{Split table per source; whole articles only, seed 0; calibration items whose text also occurs in test are dropped.} & Item~\ref{it:datasets} \\
-11 & MIPD empty label sets are credible articles that were never annotated for techniques (required revision~5). & Fixed \todo{check} & \todo{Credibility label kept; main results on disinformative articles only, credible articles reported separately - wzięte z PLAN.md.} & Item~\ref{it:datasets} \\
+10 & Sizes of calibration and test splits and the rule for drawing them missing (required revision~4). & Fixed & Split sizes per source and the drawing rule: the official dev split is the test set, and the train split is divided by whole articles (seed~0) into val (30\%) and pool. 159 pool or val paragraphs have the same text as a dev paragraph; almost all are empty boilerplate, so they are kept. & Item~\ref{it:eda} \\
+11 & MIPD empty label sets are credible articles that were never annotated for techniques (required revision~5). & Fixed in part, rest deferred to Phase~3 & Stated and measured: 89\% of empty MIPD articles are credible, and label statistics are computed on disinformative articles only. Plan for Phase~3: keep the credibility label, report the main MIPD results on disinformative articles only and credible articles separately. & Items~\ref{it:datasets}, \ref{it:eda} \\
 \multicolumn{5}{@{}l}{\textit{1.3 Solution concept and plan}}\\
 12 & Exact-set correctness is inflated by empty label sets; report per-label AUC and stratify by gold-empty and non-empty (also required revision~5). & Fixed \todo{check} & \todo{AUROC reported separately for gold-empty and non-empty items, plus a trivial control (fewer predicted techniques = more confident). AUROC per item and technique planned.} & Items~\ref{it:poc}, \ref{it:experiments} \\
 13 & Prompt language for English data not defined. & Fixed \todo{check} & \todo{Prompt table per source and language.} & Item~\ref{it:method} \\
@@ -656,12 +688,76 @@ Unless stated otherwise, numbers come from the SemEval validation split of Item~
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{img/label_distribution.pdf}
-\caption{Label frequencies. Left: SemEval-2023 Task~3 train+dev (\% of paragraphs; EN in blue, PL in red). Right: MIPD manipulation labels across all splits (\% of all articles; 76\% have no technique label).}
+\includegraphics[width=\textwidth]{img/eda_label_frequency.pdf}
+\caption{Label frequencies. Left: SemEval-2023 Task~3, all splits (\% of paragraphs). Right: MIPD, all splits (\% of disinformative articles; credible articles were not annotated for techniques).}
 \label{fig:labels}
 \end{figure}
 
-\todo{Per-label counts per split (review point 8).}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/eda_text_length.pdf}
+\caption{Words per item (log scale); the vertical line is the median. MIPD articles are whole articles, SemEval items are paragraphs.}
+\label{fig:length}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{@{}lrrrrrr@{}}
+\hline
+ & \multicolumn{3}{c}{SemEval PL} & \multicolumn{3}{c}{SemEval EN} \\
+Technique & pool & val & dev & pool & val & dev \\
+\hline
+Name Calling-Labeling & 366 & 109 & \textbf{111} & 684 & 295 & \textbf{250} \\
+Doubt & 204 & 91 & \textbf{96} & 366 & 152 & \textbf{187} \\
+Loaded Language & 215 & 95 & \textbf{93} & 1278 & 531 & \textbf{483} \\
+Appeal to Hypocrisy & 119 & 43 & \textbf{76} & 24 & 16 & 8 \\
+Questioning the Reputation & 114 & 50 & \textbf{57} & -- & -- & -- \\
+Appeal to Values & 70 & 31 & \textbf{50} & -- & -- & -- \\
+Exaggeration-Minimisation & 81 & 30 & \textbf{40} & 336 & 130 & \textbf{115} \\
+Appeal to Authority & 32 & 9 & \textbf{40} & 112 & 42 & 28 \\
+Conversation Killer & 30 & 20 & \textbf{40} & 69 & 22 & 25 \\
+Appeal to Fear-Prejudice & 77 & 31 & \textbf{36} & 197 & 113 & \textbf{137} \\
+Guilt by Association & 64 & 30 & \textbf{30} & 39 & 20 & 4 \\
+Flag Waving & 27 & 41 & 28 & 191 & 96 & \textbf{96} \\
+Appeal to Popularity & 19 & 11 & 22 & 12 & 3 & \textbf{34} \\
+Obfuscation-Vagueness-Confusion & 24 & 12 & 11 & 12 & 6 & 13 \\
+Repetition & 9 & 4 & 10 & 370 & 174 & \textbf{141} \\
+Consequential Oversimplification & 14 & 10 & 8 & -- & -- & -- \\
+False Dilemma-No Choice & 11 & 1 & 8 & 81 & 41 & \textbf{63} \\
+Red Herring & 8 & 4 & 7 & 34 & 10 & 19 \\
+Slogans & 26 & 10 & 7 & 107 & 46 & 28 \\
+Appeal to Time & 11 & 3 & 5 & -- & -- & -- \\
+Causal Oversimplification & 9 & 3 & 5 & 151 & 62 & 24 \\
+Straw Man & 6 & 9 & 3 & 11 & 4 & 9 \\
+Whataboutism & 7 & 1 & 3 & 10 & 6 & 2 \\
+\hline
+\end{tabular}
+\hspace{1em}
+\begin{tabular}[t]{@{}lrrr@{}}
+\hline
+ & \multicolumn{3}{c}{MIPD (disinformative)} \\
+Technique & train & valid. & test \\
+\hline
+Exaggeration & 1514 & 405 & \textbf{234} \\
+Cherry Picking & 1082 & 295 & \textbf{149} \\
+Reference Error & 762 & 227 & \textbf{119} \\
+False Cause & 627 & 193 & \textbf{95} \\
+Emotional Content & 635 & 182 & \textbf{92} \\
+Anecdote & 310 & 88 & \textbf{44} \\
+Strawman & 321 & 76 & \textbf{37} \\
+Whataboutism & 307 & 82 & \textbf{37} \\
+Leading Questions & 92 & 20 & 15 \\
+Quote Mining & 88 & 23 & 14 \\
+Misleading Clickbait & 123 & 41 & 13 \\
+\hline
+Articles & 3502 & 1005 & 490 \\
+\hline
+\end{tabular}
+\caption{Gold positives per technique and split. In bold: techniques with at least 30 positives in the test split (dev for SemEval, test for MIPD), which get their own row in the results. -- = technique not annotated in English.}
+\label{tab:label-counts}
+\end{table}
 
 \begin{table}[H]
 \centering
