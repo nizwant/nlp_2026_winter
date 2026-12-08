@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-08T20:37:39+00:00",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "memory_total_gib": 15.92,
+    "memory_used_before_gib": 0.3
+  },
+  "workload": {
+    "paragraphs": 100,
+    "max_tokens": 256,
+    "max_model_len": 2048,
+    "samples_per_paragraph": 5,
+    "batch_invariant": false
+  },
+  "results": [
+    {
+      "model": "bielik",
+      "repo": "speakleash/Bielik-11B-v3.0-Instruct-awq",
+      "revision": "0de6dd10ddcbd570b3844f1ae0e98f8e4800b548",
+      "vocab_size": 32128,
+      "gpu_mem_util": 0.9,
+      "load_seconds": 113.4,
+      "single_tokens_per_second": 118.6,
+      "batch_output_tokens_per_second": 2135.7,
+      "batch_total_tokens_per_second": 2483.8,
+      "batch_paragraphs_per_second": 1.67,
+      "batch_seconds": 59.9,
+      "prompt_tokens_mean": 208.6,
+      "gpu_memory_in_use_gib": 15.8
+    },
+    {
+      "model": "pllum",
+      "repo": "mozarcik/PLLuM-12B-chat-2512-awq",
+      "revision": "2ad2863e47f26fcb75f0f2dad40d3e3959a15931",
+      "vocab_size": 131072,
+      "gpu_mem_util": 0.9,
+      "load_seconds": 239.2,
+      "single_tokens_per_second": 109.0,
+      "batch_output_tokens_per_second": 2185.1,
+      "batch_total_tokens_per_second": 2450.3,
+      "batch_paragraphs_per_second": 1.71,
+      "batch_seconds": 58.6,
+      "prompt_tokens_mean": 155.4,
+      "gpu_memory_in_use_gib": 15.31
+    },
+    {
+      "model": "mistral_nemo",
+      "repo": "pbhappliedsystems/Mistral_Nemo_Instruct_2407_4bit_AWQ_Async",
+      "revision": "98d07b0643f435a75e115cffbda6daacacbd6216",
+      "vocab_size": 131072,
+      "gpu_mem_util": 0.9,
+      "load_seconds": 157.4,
+      "single_tokens_per_second": 108.9,
+      "batch_output_tokens_per_second": 2097.0,
+      "batch_total_tokens_per_second": 2351.6,
+      "batch_paragraphs_per_second": 1.64,
+      "batch_seconds": 61.0,
+      "prompt_tokens_mean": 155.4,
+      "gpu_memory_in_use_gib": 15.1
+    },
+    {
+      "model": "gemma4_e2b",
+      "repo": "google/gemma-4-E2B-it-qat-w4a16-ct",
+      "revision": "971342c08f607aa7779983f6b5289778b5d271a7",
+      "vocab_size": 262144,
+      "gpu_mem_util": 0.9,
+      "load_seconds": 159.0,
+      "single_tokens_per_second": 267.4,
+      "batch_output_tokens_per_second": 9691.5,
+      "batch_total_tokens_per_second": 10848.9,
+      "batch_paragraphs_per_second": 7.57,
+      "batch_seconds": 13.2,
+      "prompt_tokens_mean": 152.9,
+      "gpu_memory_in_use_gib": 15.86
+    }
+  ]
+}
