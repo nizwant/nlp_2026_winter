@@ -648,7 +648,13 @@ E9 Error analysis (question~7) & 20 wrong votes per source on the test set, half
 \end{table*}
 
 \item \textbf{Runtime and memory.}\label{it:runtime}
-\textit{Hardware and software.} The runs timed below used one RTX 4070 SUPER (12\,GB, of which the desktop takes about 2\,GB), in our Docker image with vLLM 0.33.0 and PyTorch 2.14, offline engine and 4-bit AWQ weights. The second card, an RTX 5070 Ti (16\,GB), takes the runs that need more memory, such as MIPD. \todo{Owner of the RTX 5070 Ti: add your specification and setup (CPU, RAM, OS, driver and CUDA version, Docker or native, GPU\_MEM\_UTIL and other \texttt{.env} settings, measured throughput from \texttt{scripts/bench.py}).} Some runs also use the faculty cluster Eden (Slurm, 96\,GB GPUs). \todo{Cluster user: say which runs went to the cluster and add its setup (GPU model and count per job, CPU and RAM per node, scheduler and job limits, container or environment, vLLM and CUDA versions, quantization, GPU-hours used, and throughput from \texttt{scripts/bench.py} if possible). Say whether cluster outputs match local runs of the same configuration.}
+\textit{Hardware and software.}
+The runs timed below used one RTX 4070 SUPER (12\,GB, of which the desktop takes about 2\,GB), in our Docker image with vLLM 0.33.0 and PyTorch 2.14, offline engine and 4-bit AWQ weights.
+The second card, an RTX 5070 Ti (16\,GB), takes the runs that need more memory, such as MIPD.
+\todo{Owner of the RTX 5070 Ti: add your specification and setup (CPU, RAM, OS, driver and CUDA version, Docker or native, GPU\_MEM\_UTIL and other \texttt{.env} settings, measured throughput from \texttt{scripts/bench.py}).}
+The binary task (E4) and potentially some other experiments will run on the faculty cluster Eden (Slurm, one NVIDIA RTX PRO 6000 Blackwell with 96\,GB per job).
+Eden has no Docker, so we installed the same versions (vLLM 0.33.0, PyTorch 2.14, CUDA 13.0) with \texttt{uv}.
+A test job ran all three models on the 1,221 PL paragraphs of the earlier pipeline (219 pilot and 1,002 calibration, about 21,000 requests per model) and took 39 minutes (0.64 GPU-hours).
 
 \textit{Memory.} vLLM reserves a fixed share of the card (80--86\%) for the weights and the key-value (KV) cache. The weights take about 5.8\,GiB for Bielik and 7.9\,GiB for PLLuM and Mistral-NeMo. Bielik therefore runs with an 8,192-token context, while the 12B models need a 3,072-token context and caps of 32 parallel sequences and 2,048 tokens per step, and at an 80\% share keep only about 1\,GiB of KV cache (about 6,400 tokens, two full-length requests at once). Loading a model takes 36--58\,s (\texttt{scripts/bench.py}).
 
