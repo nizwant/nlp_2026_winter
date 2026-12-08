@@ -679,7 +679,24 @@ P(Yes) per technique & 358 & 315 & 305 & 1,212 & 1,036 & 1,036 \\
 
 \item \textbf{Data statement.}\label{it:data-statement}
 SemEval-2023 Task~3 EN/PL (research use) and MIPD (CC BY-NC-ND~4.0) are used non-commercially with attribution. All texts are publicly available news and web articles. They contain no personal data beyond public figures named in news reporting, and we collect none. We do not attempt to identify authors, modify the datasets or fine-tune models on them.
-\todo{Model outputs: storage, access, what is released (review point 19). Ethics paragraph and licence of each model (review point 21).}
+
+\textit{Model outputs.}
+Raw outputs (full model answers, token log-probabilities, run logs) are kept in \texttt{outputs/}, which is excluded from git.
+They exist only on the team's two GPU machines and in a private home directory on the faculty cluster, so only the three of us can read them.
+We do not publish completions verbatim.
+The repository contains only derived data without any text: label decisions and scores by item ID (e.g.\ \texttt{data/frontier/}), run summaries, and hardware reports in \texttt{outputs/bench/} and \texttt{outputs/env\_check/}.
+
+\textit{Models and their licences.}
+Bielik-11B-v3.0-Instruct, PLLuM-12B-chat-2512 and Mistral-Nemo-Instruct-2407 are all released under Apache~2.0, and so are the 4-bit AWQ versions we run (\texttt{configs/models.yaml} pins the repository and revision of each).
+Claude Opus~5.5 and gpt-6-luna, used only in the frontier check, are commercial models used through their providers' services under the providers' terms.
+We used them under subscriptions whose terms exclude training on our inputs and outputs, so the SemEval paragraphs we sent are not used to train these models.
+
+\textit{Ethics.}
+It is important to mention the ethical aspects of this work. The models are used to detect persuasion techniques in text, which is a sensitive task.
+One could misuse this tool, for example to tune propaganda texts until a detector no longer detects them, but what we do is only check when a model's annotation can be trusted.
+Also, our models more often miss a technique than invent one, so a careless routing policy would let manipulation through unnoticed - 
+this is why we set strict accuracy targets.
+Persuasion labels are also partly subjective, so our results show agreement with the dataset annotators, not the truth about a text.
 
 \item \textbf{Contribution table.}\label{it:contributions}
 Table~\ref{tab:contributions} records Phase~1 work and Table~\ref{tab:contributions2} Phase~2 work, from 5 November to 8 December.
@@ -778,10 +795,10 @@ Items refer to the numbered points of Section~1.
 17 & Models and vLLM not cited (required revision~8). & Fixed & Bielik, PLLuM, Mistral NeMo and vLLM added to the references and cited where the models are introduced. & Item~\ref{it:poc} \\
 18 & Three language errors. & Fixed & The three sentences were removed when the State of the art was rewritten. & Item~\ref{it:sota} \\
 \multicolumn{5}{@{}l}{\textit{1.5 Data statement}}\\
-19 & Data statement does not cover model outputs. & Fixed \todo{check} & \todo{Where raw outputs are stored, who has access, what is released (label decisions and probabilities by item ID, no text).} & Item~\ref{it:data-statement} \\
+19 & Data statement does not cover model outputs. & Fixed & Raw outputs stay in a git-ignored folder on our machines and the cluster, readable only by the team; no completions are published, only label decisions and scores by item ID. & Item~\ref{it:data-statement} \\
 \multicolumn{5}{@{}l}{\textit{Other required revisions, parallel review and topic alignment}}\\
 20 & Agree a division of roles with the sibling team (idczak\_twardowski\_wnek) and the supervisor (required revision~3). & \todo{} & \todo{potwierdzenie od Soveatin} & \todo{} \\
-21 & Ethics paragraph; licence of each model (required revision~7). & Fixed \todo{check} & \todo{New ethics paragraph; licence of each model.} & Items~\ref{it:method}, \ref{it:data-statement} \\
+21 & Ethics paragraph; licence of each model (required revision~7). & Fixed & New ethics paragraph (misuse, missed techniques, subjective labels, exposure to disinformation); all three open models are Apache~2.0, the frontier models are used under their providers' terms. & Item~\ref{it:data-statement} \\
 22 & Do not pool scores across the MIPD and SemEval tasks (required revision~9, parallel review~1). & Fixed & All results are reported separately for each source, model and prompt; no pooled score is computed. & Items~\ref{it:poc}, \ref{it:experiments} \\
 23 & How label sets are normalised before voting; whether all signals are calibrated on the same cases (required revision~10, parallel review~2). & Fixed & Each answer is turned into a 0/1 vector over all techniques in a fixed order, and the vote is taken per technique. Agreement, token probability and the controls all score the same voted prediction on the same validation paragraphs; only the one-run policies score the greedy answer. & Item~\ref{it:poc} \\
 24 & Operating point hedged with ``if feasible''; pre-register how it is chosen (topic alignment, parallel review~3). & Fixed & The rule is stated before any test result. On val, we take the threshold with the highest coverage whose accepted items reach 95\% (also 90\% and 80\%) exact-set accuracy, with at least 50 accepted items. Items tied at the threshold are accepted together, and an invalid answer is never accepted. If no threshold qualifies, the target is reported as infeasible, which is a negative finding. The operating point is the feasible setting with the largest saving of annotator hours on val, applied unchanged to the test set. Decision-level routing has a rule of its own. & Item~\ref{it:experiments}, ``Routing and cost'' \\
