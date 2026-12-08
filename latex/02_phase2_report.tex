@@ -109,7 +109,7 @@ Figure~\ref{fig:pipeline} summarises the workflow.
   analysis/.style={branch,minimum height=1.55cm},
   flow/.style={-{Latex[length=1.6mm]},semithick,draw=black!65}]
 \node[stage] (data) {\textbf{Three gold-labelled data sources}\\SemEval EN/PL paragraphs; MIPD articles\\Planned (Phase~3): binary task on SemEval PL};
-\node[stage,below=of data] (prompts) {\textbf{Three prompts}\\Polish/English zero-shot; Polish few-shot};
+\node[stage,below=of data] (prompts) {\textbf{Three prompts}\\Zero-shot, English or Polish instructions; few-shot};
 \node[stage,below=of prompts] (runs) {\textbf{Three models; five reruns per batch}\\Bielik, PLLuM, Mistral-NeMo (4-bit, vLLM)};
 \node[analysis,below=6mm of runs.south,xshift=-1.8cm] (prediction)
   {\textbf{Final prediction}\\Per-label majority vote\\Five valid outputs required};
@@ -140,11 +140,11 @@ Figure~\ref{fig:pipeline} summarises the workflow.
 
 \textit{Three deliverables.}
 (i) Consistency-correctness analyses per model, dataset and supported label, with uncertainty estimates and confidence baselines.
-(ii) Risk-coverage and cost-quality curves, including comparison with single-run routing and a selected operating point (if feasible).
+(ii) Risk-coverage and cost-quality curves, including comparison with single-run routing, and an operating point chosen by the rule of Item~\ref{it:experiments} or a report that no target is feasible.
 (iii) Reproducible prompts, code, settings and outputs; sensitive outputs remain private.
 
 \textit{Risks and responses.}
-Pilot runtime will determine a feasible shared sample and GPU settings. Audit data/model licences, missing labels and document leakage. Report rare-label limitations; route invalid outputs to humans. Record uncertainty and examine at least 20 misclassified examples grouped by error type.
+Audit data/model licences, missing labels and document leakage. Report rare-label limitations; route invalid outputs to humans. Record uncertainty and examine at least 20 misclassified examples grouped by error type.
 
 \textit{Timeline and ownership.}
 Table~\ref{tab:work-plan} presents weekly tasks, milestones and individual responsibilities.
@@ -180,7 +180,7 @@ Final results verification (S); report revision and presentation video (T); fina
 \textbf{Phase 3:} Final report, presentation, code and MR (S,T,M).\\
 \hline
 \end{tabular}
-\caption{Weekly plan for 2026/27. S = Sebastian Trojan; T = Tymoteusz Urban; M = Mateusz Nizwantowski. SOTA = state of the art; EDA = exploratory data analysis; MR = merge request. All dates are Wednesdays; January dates refer to 2027.}
+\caption{Weekly plan for 2026/27. S = Sebastian Trojan; T = Tymoteusz Urban; M = Mateusz Nizwantowski. SOTA = state of the art; EDA = exploratory data analysis; MR = merge request; GPU = graphics processing unit. All dates are Wednesdays; January dates refer to 2027.}
 \label{tab:work-plan}
 \end{table}
 
@@ -188,36 +188,31 @@ Final results verification (S); report revision and presentation video (T); fina
 
 
 \item \textbf{Approach and research methodology.}\label{it:method}
+This item describes the method as it was built; the proof of concept (Item~\ref{it:poc}) and the experiment plan (Item~\ref{it:experiments}) give every setting.
+
 \textit{Data and models.}
-Use the three sources described under Datasets, each with its native label taxonomy. Because SemEval test gold labels are unpublished, pool SemEval train and dev and re-split them by article. Models: Bielik 11B v3 Instruct (SpeakLeash), PLLuM 12B Chat 2412 (CYFRAGOVPL) and Gemma 4 E2B IT (Google).
+We use the three sources of Item~\ref{it:datasets}, each with its own label taxonomy. SemEval test gold labels are not public, so the official dev split is our test set, and the training split is divided by whole articles into \textit{val} (30\%, used for all thresholds) and \textit{pool} (Item~\ref{it:eda}); MIPD keeps its official split. The models are Bielik-11B v3 Instruct~\cite{ociepa2025bielik}, PLLuM-12B-chat-2512~\cite{kocon2025pllum} and Mistral-NeMo-Instruct-2407 (12B)~\cite{mistral2024nemo}, with 4-bit weights pinned to a Hugging Face commit. Mistral-NeMo replaces Gemma~4 E2B from Phase~1, so that all three models have 11--12B parameters.
 
-
-\textit{Prompt strategies.}
-Use Polish zero-shot, English zero-shot and Polish few-shot prompts with equivalent instructions, label IDs and output schemas. Few-shot examples come only from training data; comparisons isolate instruction language or demonstrations, not a full factorial design.
+\textit{Prompts.}
+Each prompt lists the definitions of the source's techniques and asks for a JSON list of technique names, constrained by a schema. There are three prompts (Item~\ref{it:experiments}, ``Methods compared''): zero-shot with English instructions, for all sources; the same prompt with Polish instructions and definitions, for Polish texts only; and few-shot, with the eight pool paragraphs most similar to the item by term frequency--inverse document frequency (TF-IDF) cosine, for SemEval only. English texts are therefore always prompted in English. A separate greedy pass asks once per technique whether the text contains it and reads the probability of ``Yes'', P(Yes), from the token log-probabilities.
 
 \textit{Repeated inference and failures.}
-Generate five outputs per model, item and prompt using fixed stochastic settings and logged seeds. Replicate the main comparison using three independent five-output batches on a common pilot-sized sample, reporting the spread. Log raw and parsed outputs, versions and settings. Refer items with any invalid output to a human; report failures separately from classification accuracy and retain all items in coverage denominators.
+Each item gets five samples (temperature 1, top-$p$ 0.95, top-$k$ 64; seed~0, and seeds 1 and 2 for replicate batches) and one greedy answer. Raw and parsed outputs, versions, settings and run times are logged. An item with an unparseable answer is never accepted automatically and stays in every coverage denominator; failure rates are reported apart from accuracy.
 
-\textit{Prediction and self-consistency.}
-For five valid outputs, predict each label by majority vote. Measure exact-set agreement (modal-set frequency), mean pairwise Jaccard similarity over ten pairs (primary score), and per-label agreement. Confidence scores never use gold labels.
+\textit{Prediction and agreement.}
+The prediction is the per-technique majority vote over the five samples (a technique is kept if at least three samples name it), as in self-consistency decoding~\cite{wang2023selfconsistency}. Agreement is measured by $-H$, the Hamming distance between the samples' 0/1 technique vectors summed over the ten pairs; by mean pairwise Jaccard similarity, the primary score of the proposal; and by the frequency of the most common label set. For a single technique decision it is the share of the five samples that agree with the vote.
 
-\textit{Confidence baselines.}
-On the same voted predictions, compare self-consistency with length-normalised token log-probability of the canonical voted label set, scored by teacher forcing under the original prompt; verbalised confidence elicited on a fixed $[0,1]$ scale; and random routing. Log additional scoring/query costs. Report unavailable log-probability baselines explicitly.
+\textit{Confidence signals.}
+Every signal scores the same voted prediction on the same items: agreement; token probability, the probability that the vote is exactly right, computed from P(Yes); the confidence the model states in a second turn after its greedy answer; the probability given by a TF-IDF classifier; and controls that need no reruns (the number of predicted techniques, text length, random scores and agreement shuffled across items). Logistic regressions combine them (RQ5). No signal uses the gold labels of the items it scores.
 
-\textit{Metrics and uncertainty.}
-Report micro/macro-F1 and exact-set accuracy on valid predictions, plus failure rates. Evaluate ROC AUC for predicting exact-set correctness, supplemented by error-detection PR AUC. Analyse per-label correctness only with adequate support. Use paired document-level bootstrap 95\% confidence intervals and report spread across independent seed schedules.
+\textit{Metrics and routing.}
+Annotation quality is micro-F1 (the official metric) and macro-F1 over the techniques with at least 30 positives in the test split; exact-set accuracy is reported only next to always answering ``no technique''. Signal quality is AUROC for exact-set correctness, on all items and on items with a technique, and AUROC per technique. Routing is selective classification~\cite{geifman2017selective}: for each policy we report coverage (the share of items accepted automatically) and accepted-item accuracy (1 $-$ risk). Thresholds are set on val, for 95, 90 and 80\% accepted-item exact-set accuracy at the paragraph level and for final micro-F1 at the level of single technique decisions, and are applied unchanged to the test set. Human correction is simulated with gold labels, and annotator time comes from a timed sample (experiment E6, Table~\ref{tab:experiments}). Intervals are 95\% bootstrap intervals over whole articles.
 
-\textit{Routing evaluation.}
-Calibrate thresholds without test data, maximising coverage subject to 95\% accepted-item exact-set accuracy and a predeclared minimum accepted count; also examine 80\% and 90\% targets. Evaluate risk-coverage curves, accepted-only quality and final quality under ideal gold-based human correction on held-out data. Report infeasible targets instead of assuming coverage.
-
-\textit{Cost-benefit analysis.}
-Compare confidence signals on matched five-run predictions and complete policies against cheaper single-run baselines. Report coverage, quality, inference time and estimated human hours based on a timed sample from each dataset. Estimate net monetary cost using explicit labour and compute rates, including reruns and confidence queries; do not assume savings.
+\textit{Cost.}
+The policies differ in cost: one greedy answer ranked by its token probability, one greedy answer with stated confidence, and five samples ranked by agreement. For each we report the annotator hours saved and the extra GPU-hours (Items~\ref{it:experiments}, \ref{it:runtime}).
 
 \textit{Tools.}
-Use Python and a performance-optimised vLLM configuration on local NVIDIA GPUs, with a Dockerfile and Conda environment specification. Optimise inference throughput and memory use while preserving the fixed decoding settings required for reproducibility. Log versions, model settings, seeds, GPU memory, runtime and execution commands. No model fine-tuning is planned.
-
-\todo{Update methodology to what was actually built: third model, prompts table, engine (vLLM), signals incl.\ TF-IDF and controls, splits.}
-\todo{Moved from SOTA: in Prediction and self-consistency, the per-label majority vote is our setting (optionally cite \texttt{wang2023selfconsistency}; on Bielik calibration the vote beats a single sampled run but not the greedy run). In Routing evaluation, cite \texttt{geifman2017selective} for selective classification and say that we report accepted-item accuracy (= 1 $-$ risk) and coverage.}
+Python and the offline vLLM engine~\cite{kwon2023efficient} on local NVIDIA GPUs, in one Docker image with the Python packages pinned in \texttt{uv.lock} (Item~\ref{it:runtime}). No model is fine-tuned.
 
 \begin{table*}[p]
 \centering
@@ -383,7 +378,7 @@ in Polish with open-weight models and which measures how many items can be accep
 
 
 \item \textbf{Datasets.}\label{it:datasets}
-All three sources are READY: publicly available and downloaded; dataset sizes are summarised in Table~\ref{tab:datasets}. Label definitions and label frequencies are provided in Appendix~\ref{app:datasets} (Table~\ref{tab:labels}; Figure~\ref{fig:labels}). Polish data are primary; English SemEval is an additional source for cross-lingual comparison.
+All three sources are READY: downloaded with their gold labels; dataset sizes are summarised in Table~\ref{tab:datasets}. Label definitions and label frequencies are provided in Appendix~\ref{app:datasets} (Table~\ref{tab:labels}; Figure~\ref{fig:labels}). Polish data are primary; English SemEval is an additional source for cross-lingual comparison.
 
 \textit{SemEval-2023 Task~3}~\cite{piskorski-etal-2023-semeval} was created for a multilingual shared task on news genre, framing and persuasion techniques. It contains news and web articles (2020-mid~2022) from mainstream and alternative outlets on topics such as COVID-19, climate change, migration and the war in Ukraine. We use subtask~3: paragraph-level multilabel detection of 23 persuasion techniques grouped into six categories; only 19 occur in the English data. The English and Polish data are used for research purposes only. Test gold labels are not public, so only train and dev are used.
 In the Polish train split 16 paragraphs were glued to the previous line of the text file; we split them back using their IDs from the label file, so no paragraph is lost.
@@ -407,7 +402,7 @@ MIPD PL (article) & 15,356 & 15,356 & 11/11 & 544 & 76\% \\
 \label{tab:datasets}
 \end{table}
 
-\todo{MIPD credibility filter and 2,000-word rule; split table and drawing rule; per-label counts per split (review points 7, 8, 10, 11, 29).}
+Split sizes and the rule for drawing them are given in Item~\ref{it:eda}, per-label counts per split in Table~\ref{tab:label-counts} (Appendix~\ref{app:datasets}), and the handling of credible MIPD articles and the 2,000-word cut in Item~\ref{it:experiments} (``Splits'').
 
 \item \textbf{Exploratory data analysis.}\label{it:eda}
 All numbers below come from \texttt{notebooks/03\_eda.ipynb}.
@@ -594,7 +589,7 @@ Annotation quality is micro-F1 (the official metric), macro-F1 over the techniqu
 \begin{itemize}
 \item AUROC for exact-set correctness, on all items and on items with a technique (row~12);
 \item AUROC of each decision score for the gold label, per technique;
-\item PR-AUC for finding wrong items;
+\item AUC-PR for finding wrong items;
 \item the expected calibration error of P(Yes).
 \end{itemize}
 Ties get mid-ranks. For routing we report coverage, accepted and final quality, annotator hours and GPU-hours.
@@ -655,7 +650,7 @@ E9 Error analysis (question~7) & 20 wrong votes per source on the test set, half
 \item \textbf{Runtime and memory.}\label{it:runtime}
 \textit{Hardware and software.} The runs timed below used one RTX 4070 SUPER (12\,GB, of which the desktop takes about 2\,GB), in our Docker image with vLLM 0.33.0 and PyTorch 2.14, offline engine and 4-bit AWQ weights. The second card, an RTX 5070 Ti (16\,GB), takes the runs that need more memory, such as MIPD. \todo{Owner of the RTX 5070 Ti: add your specification and setup (CPU, RAM, OS, driver and CUDA version, Docker or native, GPU\_MEM\_UTIL and other \texttt{.env} settings, measured throughput from \texttt{scripts/bench.py}).} Some runs also use the faculty cluster Eden (Slurm, 96\,GB GPUs). \todo{Cluster user: say which runs went to the cluster and add its setup (GPU model and count per job, CPU and RAM per node, scheduler and job limits, container or environment, vLLM and CUDA versions, quantization, GPU-hours used, and throughput from \texttt{scripts/bench.py} if possible). Say whether cluster outputs match local runs of the same configuration.}
 
-\textit{Memory.} vLLM reserves a fixed share of the card (80--86\%) for the weights and the KV cache. The weights take about 5.8\,GiB for Bielik and 7.9\,GiB for PLLuM and Mistral-NeMo. Bielik therefore runs with an 8,192-token context, while the 12B models need a 3,072-token context and caps of 32 parallel sequences and 2,048 tokens per step, and at an 80\% share keep only about 1\,GiB of KV cache (about 6,400 tokens, two full-length requests at once). Loading a model takes 36--58\,s (\texttt{scripts/bench.py}).
+\textit{Memory.} vLLM reserves a fixed share of the card (80--86\%) for the weights and the key-value (KV) cache. The weights take about 5.8\,GiB for Bielik and 7.9\,GiB for PLLuM and Mistral-NeMo. Bielik therefore runs with an 8,192-token context, while the 12B models need a 3,072-token context and caps of 32 parallel sequences and 2,048 tokens per step, and at an 80\% share keep only about 1\,GiB of KV cache (about 6,400 tokens, two full-length requests at once). Loading a model takes 36--58\,s (\texttt{scripts/bench.py}).
 
 \begin{table}[!t]
 \centering
@@ -731,7 +726,7 @@ Total & & \todo{h}\\
 \begin{itemize}
 \item it wrote code under our direction: data preparation, splits, the vLLM runner, signals, metrics, routing, the TF-IDF baseline and the analysis scripts (the commits it co-wrote are marked with a co-author line);
 \item it ran and timed some of the GPU runs;
-\item it drafted parts of this report from our instructions and the run outputs: the PoC, experiment plan, runtime and the rebuttal and Q\&A answers.
+\item it drafted parts of this report from our instructions and the run outputs: the methodology, PoC, experiment plan, runtime and the rebuttal and Q\&A answers.
 \end{itemize}
 The numbers in these sections are taken from script outputs in the repository. \todo{Teammates: add your own Phase~2 LLM use (tool, model, what for).}
 
@@ -768,18 +763,18 @@ Items refer to the numbered points of Section~1.
 5 & ``No study checks\ldots'' claim is too broad. & Fixed & Narrowed: routing between LLMs and humans was studied, but on English, mostly binary or single-label tasks, with one signal per work. Our gap is the comparison of three signals on the same items for multilabel annotation in Polish with open-weight models. & Item~\ref{it:sota}, ``Space for research'' \\
 6 & Six suggested works. & Fixed (5 of 6) & Metadata checked. Added Xiong et al., Wang et al.\ (CHI), Gligori\'c et al., Geng et al.\ and Piskorski et al.\ (2025). Farquhar et al.\ is not added: it is about hallucinations in open question answering, and Xiong et al.\ covers the same comparison closer to our task. We also added eight further works on rerun consistency, uncertainty benchmarks, LLM annotation and our models (e.g.\ Lu et al., Song et al., Vashurin et al., Negi et al.). & Table~\ref{tab:sota}, Item~\ref{it:sota} \\
 \multicolumn{5}{@{}l}{\textit{1.2 Datasets}}\\
-7 & SemEval-2023 Task~3 has no licence and was taken from a third-party mirror (also 1.5 and required revision~1). & Fixed in part & The mirror is no longer used: we obtained lawful access to the English and Polish data, and neither the report nor the repository refers to the mirror any more. The organisers publish no licence and no public access route, so the terms we can state are those given in Phase~1: research use only. & Items~\ref{it:datasets}, \ref{it:data-statement} \\
+7 & SemEval-2023 Task~3 has no licence and was taken from a third-party mirror (also 1.5 and required revision~1). & Fixed in part & The mirror is no longer used: we obtained lawful access to the English and Polish data, and the Phase~2 report and the README no longer refer to the mirror. The organisers publish no licence and no public access route, so the terms we can state are those given in Phase~1: research use only. & Items~\ref{it:datasets}, \ref{it:data-statement} \\
 8 & Per-label balance only as a figure; ``adequate support'' not defined. & Fixed & Per-label count table per split (Table~\ref{tab:label-counts}). A label is reported on its own if it has at least 30 gold positives in the test split; the others are reported together as ``rare labels''. & Item~\ref{it:eda}, Table~\ref{tab:label-counts} \\
 9 & Timed annotation sample not specified (required revision~4). & Fixed & Specified as experiment E6: 40 SemEval PL and 40 EN validation paragraphs and 15 MIPD validation articles, each annotated in full by two team members with the definitions the models see, and timed. On 20 more paragraphs per language, only the techniques that a decision-level policy routes are checked. The sample gives the seconds per item and per checked technique, the agreement between annotators and each annotator's accuracy against gold. & Item~\ref{it:experiments}, Tab.~\ref{tab:experiments} \\
 10 & Sizes of calibration and test splits and the rule for drawing them missing (required revision~4). & Fixed & Split sizes per source and the drawing rule: the official dev split is the test set, and the train split is divided by whole articles (seed~0) into val (30\%) and pool. 159 pool or val paragraphs have the same text as a dev paragraph; almost all are empty boilerplate, so they are kept. & Item~\ref{it:eda} \\
-11 & MIPD empty label sets are credible articles that were never annotated for techniques (required revision~5). & Fixed in part, rest deferred to Phase~3 & Stated and measured: 89\% of empty MIPD articles are credible, and label statistics are computed on disinformative articles only. Plan for Phase~3: keep the credibility label, report the main MIPD results on disinformative articles only and credible articles separately. & Items~\ref{it:datasets}, \ref{it:eda} \\
+11 & MIPD empty label sets are credible articles that were never annotated for techniques (required revision~5). & Fixed in part, rest deferred to Phase~3 & Stated and measured: 89\% of empty MIPD articles are credible, and label statistics are computed on disinformative articles only. Plan for Phase~3: keep the credibility label, report the main MIPD results on disinformative articles only and credible articles separately. & Items~\ref{it:datasets}, \ref{it:eda}, \ref{it:experiments} \\
 \multicolumn{5}{@{}l}{\textit{1.3 Solution concept and plan}}\\
 12 & Exact-set correctness is inflated by empty label sets; report per-label AUC and stratify by gold-empty and non-empty (also required revision~5). & Fixed & Table~\ref{tab:poc-signals} reports AUROC on all paragraphs and on paragraphs whose gold set is not empty. On gold-empty paragraphs the vote is right exactly when it is empty, so AUROC there says little (App.~\ref{app:qa}, question~2). Exact-set accuracy is always shown next to answering ``no technique'', and the number of predicted techniques is a control. Per technique, the probability of ``Yes'' ranks gold labels better than the share of samples (macro AUROC 0.77--0.82 vs.\ 0.60--0.64). Experiment E2 repeats this on the test set. & Items~\ref{it:poc}, \ref{it:experiments}, Tab.~\ref{tab:poc-signals} \\
-13 & Prompt language for English data not defined. & Fixed \todo{check} & \todo{Prompt table per source and language.} & Item~\ref{it:method} \\
-14 & Gemma~4 E2B is much smaller than the Polish 11--12B models (required revision~6). & Fixed & Replaced by Mistral-Nemo-Instruct-2407 (12B), so all three models have 11--12B parameters and fit on a 12\,GB card with 4-bit weights. & Items~\ref{it:poc}, \ref{it:runtime} \\
+13 & Prompt language for English data not defined. & Fixed & English texts are prompted only with English instructions. Polish texts get both English and Polish instructions, so the effect of the instruction language is measured on Polish data; few-shot prompts are used for SemEval only. & Items~\ref{it:method}, \ref{it:experiments} \\
+14 & Gemma~4 E2B is much smaller than the Polish 11--12B models (required revision~6). & Fixed & Replaced by Mistral-Nemo-Instruct-2407 (12B), so all three models have 11--12B parameters and fit on a 12\,GB card with 4-bit weights. & Items~\ref{it:method}, \ref{it:poc}, \ref{it:runtime} \\
 15 & No compute estimate (required revision~6). & Fixed & Run times measured for every PoC run (1.9 GPU-hours in total). The SemEval dev runs of all three models take 70,686 answers and 233,439 one-token requests, about 2.4 GPU-hours on the 12\,GB card; the method is checked against a measured dev run. MIPD is extrapolated (about 30 minutes per 1,000 articles and model) and planned for the 16\,GB card. & Item~\ref{it:runtime} \\
 \multicolumn{5}{@{}l}{\textit{1.4 Text quality and references}}\\
-16 & Abbreviations not defined (required revision~8). & Fixed & Defined at first use (e.g.\ LLM, AUROC, PoC, RQ, AWQ in the text; T3, ST3, ECE, PRR in Table~\ref{tab:sota}). \todo{Check again after the methodology is rewritten.} & whole report \\
+16 & Abbreviations not defined (required revision~8). & Fixed & Defined at first use (e.g.\ LLM, AUROC, PoC, RQ, TF-IDF, AWQ, KV in the text; T3, ST3, ECE, PRR in Table~\ref{tab:sota}; SOTA, EDA, MR, GPU in Table~\ref{tab:work-plan}). & whole report \\
 17 & Models and vLLM not cited (required revision~8). & Fixed & Bielik, PLLuM, Mistral NeMo and vLLM added to the references and cited where the models are introduced. & Item~\ref{it:poc} \\
 18 & Three language errors. & Fixed & The three sentences were removed when the State of the art was rewritten. & Item~\ref{it:sota} \\
 \multicolumn{5}{@{}l}{\textit{1.5 Data statement}}\\
