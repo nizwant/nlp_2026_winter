@@ -1,0 +1,15 @@
+Dear Students,
+
+According to our discussion yesterday, I am updating  the Phase 2 assessment information to clarify two additional opportunities:
+
+Up to 5 bonus points for an additional Phase 1 rebuttal: You may critically examine your Phase 1 assessment and provide well-reasoned, evidence-based arguments. Points are awarded for the quality of your reasoning, even if your original grade remains unchanged.
+
+Correction of assessment errors: If you identify factual errors, overlooked evidence, or unjustified deductions, you may request a correction. Confirmed errors will be corrected independently of bonus points.
+
+Please clearly separate these assessment-related comments from your regular Phase 2 rebuttal, preferably in a dedicated appendix titled "Additional Rebuttal and Grade Review Requests". For each disputed point, indicate the original assessment comment, the relevant rubric criterion, your argument, and supporting evidence from your original submission.
+
+The mandatory Phase 2 rebuttal (criterion 2.4, 3 points) remains unchanged and must address the supervisors' feedback and Q&A questions.
+
+Please also pay particular attention to reproducibility. Ask yourselves whether another student could independently reproduce your results using only your repository, README, code, dependencies, data access instructions, and experimental settings. Identify and document any missing steps or assumptions.Here are my lecture materials: slides and reproducibility checklist. 
+
+Our goal is to encourage rigorous research, constructive academic discussion, and fair, transparent assessment.
