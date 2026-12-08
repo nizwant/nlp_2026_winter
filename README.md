@@ -133,9 +133,7 @@ Across the two GPUs, outputs are not expected to match even in batch-invariant m
 
 ## Datasets
 
-- SemEval-2023 Task 3:
-  - pl - https://github.com/yrf1/SemEval23-Task-3-UIUC-Team/tree/main/data/po
-  - en - https://github.com/yrf1/SemEval23-Task-3-UIUC-Team/tree/main/data/en
+- SemEval-2023 Task 3 (subtask 3, English and Polish): used for research purposes only.
 
 - MIPD:
   - intention and manipulation tasks - https://github.com/ArkadiusDS/MIPD/tree/master/data
