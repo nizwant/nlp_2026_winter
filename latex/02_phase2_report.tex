@@ -147,44 +147,34 @@ Figure~\ref{fig:pipeline} summarises the workflow.
 Audit data/model licences, missing labels and document leakage. Report rare-label limitations; route invalid outputs to humans. Record uncertainty and examine at least 20 misclassified examples grouped by error type.
 
 \textit{Timeline and ownership.}
-Table~\ref{tab:work-plan} presents weekly tasks, milestones and individual responsibilities.
+Table~\ref{tab:phase3-plan} replaces the weekly plan of the Phase~1 proposal from 9 December and gives owners for the experiments of Table~\ref{tab:experiments}.
+The test runs take about 14 hours of graphics processing unit (GPU) time (Item~\ref{it:experiments}, ``Order and compute''), so the schedule is set by the code still to be written and by the human work of E6 and E9, not by compute.
+The current pipeline still lacks the Polish-instruction prompt, the stated-confidence turn, seeds other than~0 and MIPD, and the binary task (E4) exists only for the earlier pipeline. These come first.
+All thresholds and regressions are fixed on val before any test result is analysed.
+The week of 30 December is a buffer for failed runs and for MIPD, the least certain estimate. If time still runs short, English runs are cut in the order given in Item~\ref{it:experiments}.
 
 \begin{table}[H]
 \centering
 \footnotesize
-\begin{tabular}{@{}p{1.15cm}@{\hspace{5pt}}p{5.15cm}@{}}
+\begin{tabular}{@{}p{1.15cm}@{\hspace{5pt}}>{\raggedright\arraybackslash}p{5.15cm}@{}}
 \hline
 Date & Planned output and owner\\
 \hline
-\textbf{04 Nov} &
-\textbf{Phase 1:} Methodology and pipeline (S); SOTA (T); datasets and data statement (M).\\
-11 Nov &
-Docker/Conda/vLLM, GPU setup and data splits (M); inference pipeline and parsing (S); prompt preparation (T).\\
-\textbf{18 Nov} &
-\textbf{Mid-term:} Three-model pilot with five reruns (S,M); SOTA presentation and video (T); start main runs (M).\\
-25 Nov &
-Continue main inference (M); consistency metrics and confidence baselines (S); EDA and annotation-time sample (T).\\
-\textbf{02 Dec} &
-\textbf{Phase 2:} Main inference and reproducible MR/README (M); preliminary evaluation (S); report and rebuttals (T).\\
-09 Dec &
-Validate outputs and recover failures (M); AUROC and confidence comparisons (S); preliminary error analysis (T).\\
 16 Dec &
-Routing, calibration and bootstrap (S); GPU performance measurements (M); 20+ classified errors (T).\\
+Polish-instruction prompt, stated-confidence turn, seeds and MIPD loader in the pipeline; val runs of the two new prompts (M). Decision-level routing, annotator-time cost and paired bootstrap, tested on PoC outputs (S). Binary task moved to the current pipeline; E6 sample drawn and timed annotation started (T).\\
 23 Dec &
-Risk-coverage and cost analysis (S); results discussion (T); reproducibility tests (M).\\
+E1 SemEval runs, three models and prompts, val and dev; E5 seeds and temperatures; E8 (M). E1 MIPD runs on the 16\,GB card; E3 regressions fitted on val (S). E4 and E7 on the cluster; E6 finished (T, M).\\
 30 Dec &
-Complete report draft (T); final figures and results (S); code and README audit (M).\\
+Buffer: failed or missing runs (M, S). No new work planned.\\
 06 Jan &
-Final results verification (S); report revision and presentation video (T); final merge request (M).\\
+E1--E3 and E5 on the test set: AUROC, coverage, annotator hours and GPU-hours, intervals and spread across batches (S). E9 error analysis (T, S). Fresh-clone reproduction test, README and released outputs (M).\\
 \textbf{13 Jan} &
-\textbf{Phase 3:} Final report, presentation, code and MR (S,T,M).\\
+\textbf{Phase 3:} Results and discussion, revised SOTA, limitations, rebuttal to the Phase~2 review (T); final figures and tables (S); presentation (T, S); final MR and data statement (M).\\
 \hline
 \end{tabular}
-\caption{Weekly plan for 2026/27. S = Sebastian Trojan; T = Tymoteusz Urban; M = Mateusz Nizwantowski. SOTA = state of the art; EDA = exploratory data analysis; MR = merge request; GPU = graphics processing unit. All dates are Wednesdays; January dates refer to 2027.}
-\label{tab:work-plan}
+\caption{Phase~3 plan, 9 December 2026 to 13 January 2027. S = Sebastian Trojan; T = Tymoteusz Urban; M = Mateusz Nizwantowski. E1--E9 refer to Table~\ref{tab:experiments}. SOTA = state of the art; MR = merge request. Dates are Wednesdays and close the week's work.}
+\label{tab:phase3-plan}
 \end{table}
-
-\todo{Plan for Phase 3 (2 Dec - 13 Jan) with owners, including the new experiments.}
 
 
 \item \textbf{Approach and research methodology.}\label{it:method}
@@ -404,7 +394,7 @@ MIPD PL (article) & 15,356 & 15,356 & 11/11 & 544 & 76\% \\
 
 Split sizes and the rule for drawing them are given in Item~\ref{it:eda}, per-label counts per split in Table~\ref{tab:label-counts} (Appendix~\ref{app:datasets}), and the handling of credible MIPD articles and the 2,000-word cut in Item~\ref{it:experiments} (``Splits'').
 
-\item \textbf{Exploratory data analysis.}\label{it:eda}
+\item \textbf{Exploratory data analysis (EDA).}\label{it:eda}
 All numbers below come from \texttt{notebooks/03\_eda.ipynb}.
 For SemEval we use the same split as the PoC:
 the official dev split is our test set,
@@ -548,7 +538,7 @@ Paragraph-level self-consistency is a weak signal. It mainly detects that the mo
 Validation split only and one prompt; the temperature was varied only for Bielik in Polish. Mistral-NeMo over-predicts (a greedy run names 8.6 techniques per PL and 5.8 per EN paragraph, against 1.05 and 0.66 in gold), so its numbers describe a model that does not follow this prompt. The earlier pipeline's numbers come from different splits and are not directly comparable with the table. The regressions are cross-validated within the validation split, not tested on held-out data.
 
 \item \textbf{Experiment plan and settings.}\label{it:experiments}
-Phase~3 tests on held-out data what the PoC found on the validation split. Table~\ref{tab:experiments} lists the experiments with their data, measurements and expected results. The expectations are written before any test result exists, so that a refuted one can be told from a confirmed one. RQ3--RQ5, added after the mid-term (App.~\ref{app:rebuttal}, row~30), are E4, E5 and E3. Owners and dates are in the Phase~3 plan (Item~\ref{it:plan}).
+Phase~3 tests on held-out data what the PoC found on the validation split. Table~\ref{tab:experiments} lists the experiments with their data, measurements and expected results. The expectations are written before any test result exists, so that a refuted one can be told from a confirmed one. RQ3--RQ5, added after the mid-term (App.~\ref{app:rebuttal}, row~30), are E4, E5 and E3. Owners and dates are in the Phase~3 plan (Item~\ref{it:plan}, Table~\ref{tab:phase3-plan}).
 
 \textit{Splits.}
 SemEval PL and EN keep the split of Items~\ref{it:eda} and~\ref{it:poc}. \textit{Pool} (70\% of the training articles) fits the TF-IDF baseline and supplies few-shot examples. \textit{Val} (30\%) is used for every choice: per-technique thresholds, regressions and routing thresholds. The official dev split (PL 800, EN 3,127 paragraphs) is the test set and is used in full. MIPD keeps its official split: train is the pool, val is 600 disinformative and 200 credible validation articles drawn with seed~0, and the test set is all 1,521 test articles. Main MIPD results use the 490 disinformative test articles, where techniques were annotated; the 1,031 credible ones measure false alarms (row~11). Articles are cut at 2,000 words so that the prompt fits an 8,192-token context. This affects 4\% of the credible and 7\% of the disinformative test articles, which we flag and report with and without. Nothing is tuned on test labels. The scripts have already scored Bielik's PL dev runs (timed in Item~\ref{it:runtime}) and the TF-IDF baseline on dev, but no choice in this plan depends on them.
@@ -806,7 +796,7 @@ Items refer to the numbered points of Section~1.
 14 & Gemma~4 E2B is much smaller than the Polish 11--12B models (required revision~6). & Fixed & Replaced by Mistral-Nemo-Instruct-2407 (12B), so all three models have 11--12B parameters and fit on a 12\,GB card with 4-bit weights. & Items~\ref{it:method}, \ref{it:poc}, \ref{it:runtime} \\
 15 & No compute estimate (required revision~6). & Fixed & Run times measured for every PoC run (1.9 GPU-hours in total). The SemEval dev runs of all three models take 70,686 answers and 233,439 one-token requests, about 2.4 GPU-hours on the 12\,GB card; the method is checked against a measured dev run. MIPD is extrapolated (about 30 minutes per 1,000 articles and model) and planned for the 16\,GB card. & Item~\ref{it:runtime} \\
 \multicolumn{5}{@{}l}{\textit{1.4 Text quality and references}}\\
-16 & Abbreviations not defined (required revision~8). & Fixed & Defined at first use (e.g.\ LLM, AUROC, PoC, RQ, TF-IDF, AWQ, KV in the text; T3, ST3, ECE, PRR in Table~\ref{tab:sota}; SOTA, EDA, MR, GPU in Table~\ref{tab:work-plan}). & whole report \\
+16 & Abbreviations not defined (required revision~8). & Fixed & Defined at first use (e.g.\ LLM, AUROC, PoC, RQ, TF-IDF, AWQ, KV in the text; T3, ST3, ECE, PRR in Table~\ref{tab:sota}; SOTA and MR in Table~\ref{tab:phase3-plan}; GPU in Item~\ref{it:plan}; EDA in the heading of Item~\ref{it:eda}). & whole report \\
 17 & Models and vLLM not cited (required revision~8). & Fixed & Bielik, PLLuM, Mistral NeMo and vLLM added to the references and cited where the models are introduced. & Item~\ref{it:poc} \\
 18 & Three language errors. & Fixed & The three sentences were removed when the State of the art was rewritten. & Item~\ref{it:sota} \\
 \multicolumn{5}{@{}l}{\textit{1.5 Data statement}}\\
