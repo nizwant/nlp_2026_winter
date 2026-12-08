@@ -131,9 +131,72 @@ On Linux with driver 580 or newer, `uv sync && source .venv/bin/activate` instal
 
 Across the two GPUs, outputs are not expected to match even in batch-invariant mode, because each architecture uses different kernels. Compare `greedy_fingerprint` in the two env reports to see. In practice, run all reruns for a given model × prompt × item set on one GPU, and record the GPU in every run log.
 
-## Datasets
+## Data
 
-- SemEval-2023 Task 3 (subtask 3, English and Polish): used for research purposes only.
+### SemEval-2023 Task 3 (English and Polish, subtask 3)
 
-- MIPD:
-  - intention and manipulation tasks - https://github.com/ArkadiusDS/MIPD/tree/master/data
+The SemEval files are **not in the submitted code**. The organisers allow use "only in the context of this shared task, and only for scientific research purposes" and forbid redistribution, so everyone has to download them on their own:
+
+1. Register a team at https://propaganda.math.unipd.it/semeval2023task3/ (at least one member needs a public research profile or a research affiliation). The passcode arrives by e-mail; download the data from the team page.
+2. For `en` and `pl`, copy `train-labels-subtask-3.txt`, `train-labels-subtask-3.template`, `dev-labels-subtask-3.txt` and `dev-labels-subtask-3.template` to `data/sem_eval/<lang>/`.
+3. Run the SemEval cells of `notebooks/02_data_preparation.ipynb` (the MIPD cells above them need the original MIPD files and can be skipped). It writes `data/sem_eval/en.csv` and `data/sem_eval/pl.csv`, one row per paragraph with a 0/1 column per technique. It also recovers 16 Polish paragraphs that are glued to the previous line in the raw text file.
+
+`data/sem_eval/task3_def.csv` (technique names and definitions) is ours and is in the repository. Test labels are not public, so only train and dev are used: `routing.semeval.load` splits train by whole articles into `pool` (70%) and `val` (30%, seed 0), and the official dev split is our test set.
+
+### MIPD
+
+MIPD (CC BY-NC-ND 4.0) comes from https://github.com/ArkadiusDS/MIPD. The files we use are already in `data/mipd/` (`articles.csv`, `manipulation.csv`, `intention.csv`, `credibility.csv`), built from the original files: the first three with `notebooks/02_data_preparation.ipynb`, and `credibility.csv` (credible or disinformative) from the `data/disinformation/` folder of MIPD. Techniques were annotated only in disinformative articles.
+
+## Reproducing the results
+
+All commands run from the repository root. Outputs go to `outputs/`, which is git-ignored, because raw model answers stay private.
+
+### Without a GPU (about 3 minutes)
+
+Two results of the Phase 2 report need no GPU and no model download, only the SemEval CSVs from above:
+
+```bash
+uv venv -p 3.12 .cpu
+VIRTUAL_ENV=.cpu uv pip install pandas numpy scipy scikit-learn matplotlib pyyaml tqdm
+VIRTUAL_ENV=.cpu uv pip install --no-deps -e .
+.cpu/bin/python scripts/frontier_opus.py analyze   # frontier check (Claude Opus 5.5 vs Bielik), ~20 s
+.cpu/bin/python scripts/semeval_baselines.py      # baselines without an LLM, PL, ~2 min
+```
+
+`frontier_opus.py analyze` reads the saved answers in `data/frontier/` and prints the numbers of the frontier check in the report, e.g.:
+
+```
+identical answers in all 5 calls: 56.6%
+  Opus 5.5 (vote of 5)     exact-set 0.288 [0.14, 0.46]  micro-F1 0.383  recall 0.573  right on non-empty gold 7/119
+  Opus    Jaccard agreement          0.607 [0.54, 0.69]
+  Opus    control: fewer techniques  0.957 [0.93, 0.98]
+```
+
+`semeval_baselines.py` should print, for the Polish dev split, exact-set accuracy 0.471 for always answering "no technique" (the floor in the EDA section) and micro-F1 0.288 for TF-IDF with logistic regression. The EDA notebook (`notebooks/03_eda.ipynb`) also runs on a CPU.
+
+### With a GPU: the proof of concept
+
+The PoC (Item "Proof of concept" in the report) uses the Docker environment above and the validation split only. For each model (`bielik`, `pllum`, `mistral_nemo`) and language (`pl`, `en`) there are three runs:
+
+```bash
+M=bielik; L=pl
+docker compose run --rm dev python scripts/semeval_llm.py --model $M --lang $L --roles val --method list \
+    --samples 5 --temperature 1 --top-p 0.95 --top-k 64          # five samples -> <M>_list_t1_s5
+docker compose run --rm dev python scripts/semeval_llm.py --model $M --lang $L --roles val --method list      # greedy -> <M>_list
+docker compose run --rm dev python scripts/semeval_llm.py --model $M --lang $L --roles val --method perlabel  # P(Yes) -> <M>_perlabel
+```
+
+On a 12 GB card, PLLuM and Mistral-NeMo need `GPU_MEM_UTIL=0.86 MAX_NUM_SEQS=32 MAX_NUM_BATCHED_TOKENS=2048` in `.env` and `--max-model-len 3072` (see "Models" above). Runs are written to `outputs/semeval_<lang>/<run>/`.
+
+Then the analysis, for `--lang pl` and `--lang en`:
+
+```bash
+R="bielik_list_t1_s5 pllum_list_t1_s5 mistral_nemo_list_t1_s5"
+docker compose run --rm dev python scripts/self_consistency.py $R --lang pl
+docker compose run --rm dev python scripts/consistency_signals.py $R --lang pl \
+    --greedy bielik_list pllum_list mistral_nemo_list --perlabel bielik_perlabel pllum_perlabel mistral_nemo_perlabel
+docker compose run --rm dev python scripts/signal_combination.py bielik pllum mistral_nemo --lang pl
+docker compose run --rm dev python scripts/self_consistency_figure.py   # after self_consistency.py for pl and en
+```
+
+They give Table "Self-consistency against free controls" (`outputs/self_consistency/<lang>/signals_val.json` and the output of `signal_combination.py`) and the PoC figure (`latex/img/poc_self_consistency.pdf`). Sampled answers are not bit-for-bit reproducible on a GPU (see "Reproducibility" above), so expect the AUROC values to move within their bootstrap intervals, not to match exactly.
