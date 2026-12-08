@@ -2,7 +2,8 @@
 
     docker compose run --rm dev python scripts/consistency_signals.py \
         bielik_list_t1_s5 pllum_list_t1_s5 mistral_nemo_list_t1_s5 \
-        --greedy bielik_list pllum_list mistral_nemo_list --perlabel bielik_perlabel
+        --greedy bielik_list pllum_list mistral_nemo_list \
+        --perlabel bielik_perlabel pllum_perlabel mistral_nemo_perlabel
     ... --lang en                         # runs under outputs/semeval_en (default: pl)
 
 Positional runs: sampled runs (`semeval_llm.py --samples N`, N >= 2), scored on their per-label
