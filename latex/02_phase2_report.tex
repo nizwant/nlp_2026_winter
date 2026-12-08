@@ -24,6 +24,7 @@
 % in the camera-ready version and ask you to change it back.
 \usepackage{float}
 \usepackage{longtable}
+\usepackage{array}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 
@@ -552,44 +553,129 @@ Paragraph-level self-consistency is a weak signal. It mainly detects that the mo
 Validation split only and one prompt; the temperature was varied only for Bielik in Polish. Mistral-NeMo over-predicts (a greedy run names 8.6 techniques per PL and 5.8 per EN paragraph, against 1.05 and 0.66 in gold), so its numbers describe a model that does not follow this prompt. The earlier pipeline's numbers come from different splits and are not directly comparable with the table. The regressions are cross-validated within the validation split, not tested on held-out data.
 
 \item \textbf{Experiment plan and settings.}\label{it:experiments}
-\todo{Baselines from two method classes (TF-IDF + logistic regression, prompted LLMs), hyperparameters, splits, what we measure, routing rule, compute estimate. Analyses promised in the Q\&A (per-technique AUROC, equal set-size groups, greedy-only policy, temperature ablation, quantization check, PLLuM confidence wording, human reference).}
+Phase~3 tests on held-out data what the PoC found on the validation split. Table~\ref{tab:experiments} lists the experiments with their data, measurements and expected results. The expectations are written before any test result exists, so that a refuted one can be told from a confirmed one. RQ3--RQ5, added after the mid-term (App.~\ref{app:rebuttal}, row~30), are E4, E5 and E3. Owners and dates are in the Phase~3 plan (Item~\ref{it:plan}).
 
-\textit{Revised research direction.}
-\todo{To be written by a teammate. For each experiment: question, data, models, settings, metric, expected result, owner, date.}
+\textit{Splits.}
+SemEval PL and EN keep the split of Items~\ref{it:eda} and~\ref{it:poc}. \textit{Pool} (70\% of the training articles) fits the TF-IDF baseline and supplies few-shot examples. \textit{Val} (30\%) is used for every choice: per-technique thresholds, regressions and routing thresholds. The official dev split (PL 800, EN 3,127 paragraphs) is the test set and is used in full. MIPD keeps its official split: train is the pool, val is 600 disinformative and 200 credible validation articles drawn with seed~0, and the test set is all 1,521 test articles. Main MIPD results use the 490 disinformative test articles, where techniques were annotated; the 1,031 credible ones measure false alarms (row~11). Articles are cut at 2,000 words so that the prompt fits an 8,192-token context. This affects 4\% of the credible and 7\% of the disinformative test articles, which we flag and report with and without. Nothing is tuned on test labels. The scripts have already scored Bielik's PL dev runs (timed in Item~\ref{it:runtime}) and the TF-IDF baseline on dev, but no choice in this plan depends on them.
+
+\textit{Methods compared.}
+There are two method classes. The classical ones use no LLM: always answering ``no technique''; character n-gram TF-IDF with one logistic regression per technique; and a $k$-nearest-neighbour vote over pool paragraphs. TF-IDF is a real competitor: on PL val it reaches micro-F1 0.36, against 0.37--0.40 for the LLMs' P(Yes) with thresholds tuned the same way (both optimistic, as the thresholds are tuned on val). The prompted LLMs are Bielik-11B v3, PLLuM-12B and Mistral-NeMo-12B. Each answers with a list of techniques (one greedy answer and five samples) and, in a separate pass, with P(Yes) for each technique. We train no fine-tuned encoders, since the topic excludes fine-tuning; their published scores (Table~\ref{tab:sota}) are the reference. The list answer is asked with three prompts:
+\begin{itemize}
+\item the PoC prompt (English instructions, zero-shot);
+\item the same prompt with Polish instructions and definitions, for Polish texts only;
+\item the PoC prompt with the eight pool paragraphs most similar to the item (TF-IDF cosine) as few-shot examples, each with its gold answer.
+\end{itemize}
+MIPD uses only the zero-shot prompts, as eight example articles do not fit the context. P(Yes) uses one prompt per language, so the votes of all three prompts are scored with the same probabilities.
+
+\textit{Settings.}
+Weights are pinned to a Hugging Face commit (\texttt{configs/models.yaml}), with 4-bit AWQ in vLLM 0.33.0. Each request gives the article title and the paragraph. The list answer is JSON constrained to the technique names, at most 256 tokens long.
+\begin{itemize}
+\item Five samples: temperature 1, top-$p$ 0.95, top-$k$ 64, seed~0 (replicate batches: seeds 1 and 2). Greedy answer: temperature 0. The vote keeps every technique named by at least three of the five samples.
+\item P(Yes): a greedy one-token answer, with $P(\mathrm{Yes})/(P(\mathrm{Yes})+P(\mathrm{No}))$ read from the 20 most likely tokens (Polish ``Tak'' and ``Nie'' counted too).
+\item Thresholds, where P(Yes) or TF-IDF act as classifiers: set per technique to maximise micro-F1 on val (one global threshold, then coordinate ascent for techniques with at least 10 val positives), and applied unchanged to the test set.
+\item TF-IDF: character 3--5-grams within word boundaries, sublinear term frequency, minimum document frequency~2, $C=4$, balanced class weights. Nearest neighbours: $k=10$, weighted by cosine similarity.
+\item Signal regressions: standardised features, logistic regression with $C=1$, fitted on all of val.
+\end{itemize}
+
+\textit{Confidence signals and policies.}
+All signals score the same prediction on the same items (row~23):
+\begin{itemize}
+\item agreement: $-H$, mean pairwise Jaccard (the primary score of the proposal) and modal-set frequency; for a single decision, the share of the five samples that agree with the vote;
+\item token probability: the probability that the vote is exactly right, from P(Yes); for a single decision, the probability of the decision taken;
+\item stated confidence: after the greedy answer, a second turn shows the answer in the model's own layout and asks for the probability (0--100) that it is fully correct (E8 tests other wordings);
+\item TF-IDF: the classifier's probability of the vote, computed like token probability;
+\item controls: the number of predicted techniques, text length, random scores, and agreement shuffled across items;
+\item combinations: the regressions of Table~\ref{tab:poc-signals}.
+\end{itemize}
+The complete policies differ in cost: one greedy answer ranked by its token probability (the greedy answer plus the per-technique pass), one greedy answer with stated confidence (two requests), and five samples ranked by agreement.
+
+\textit{What we measure.}
+Annotation quality is micro-F1 (the official metric), macro-F1 over the techniques with at least 30 positives in the test split (the rest form one group of rare techniques, Table~\ref{tab:label-counts}), and the rate of unparseable answers. Exact-set accuracy is reported only next to the always-empty baseline (dev: 0.47 PL, 0.64 EN). Signal quality is measured with:
+\begin{itemize}
+\item AUROC for exact-set correctness, on all items and on items with a technique (row~12);
+\item AUROC of each decision score for the gold label, per technique;
+\item PR-AUC for finding wrong items;
+\item the expected calibration error of P(Yes).
+\end{itemize}
+Ties get mid-ranks. For routing we report coverage, accepted and final quality, annotator hours and GPU-hours.
+
+\textit{Routing and cost.}
+At the paragraph level we use the rule fixed in row~24. On val, we take the threshold with the highest coverage whose accepted items reach 95\%, 90\% or 80\% exact-set accuracy, with at least 50 accepted. The annotators' own accuracy is a further target (E6; App.~\ref{app:qa}, question~8). Items tied at the threshold are accepted together; an item with an invalid answer is never accepted and stays in the denominator.
+
+At the decision level, a technique decision is accepted when its confidence reaches a threshold; otherwise the annotator checks only that technique. Annotator time comes from E6: an item sent in full costs the median time of a full annotation, and a partly checked item costs the reading time plus a checking time for each technique. On val we choose the threshold that needs the least annotator time while the final micro-F1 reaches the same targets, counting checked decisions as gold.
+
+All thresholds are applied unchanged to the test set. The operating point is the feasible setting with the largest saving of annotator hours on val. For it we report the hours saved and the extra GPU-hours, and the ratio of an annotator hour's price to a GPU-hour's price above which it pays off.
+
+\textit{Statistics.}
+95\% intervals come from 2,000 bootstrap resamples of whole articles. They are paired when two signals or policies are compared, and we call a difference only when its interval excludes zero. Three comparisons per source and model are primary and fixed now:
 \begin{enumerate}
-\item \todo{Binary task: persuasion present / absent on the same texts; does self-consistency give a useful signal there?}
-\item \todo{Check the claim that LLMs are self-consistent: how often the runs agree, per model, prompt and temperature.}
-\item \todo{More direct evidence that self-consistency is a weak signal.}
+\item the AUROC of token probability minus that of agreement;
+\item the AUROC gained by adding agreement to the regression on the number of techniques, text length and token probability (RQ5);
+\item at the 90\% target, the coverage of one greedy run ranked by token probability minus that of five runs ranked by agreement (H2).
 \end{enumerate}
+Agreement is represented here by $-H$, the best agreement score on val, which favours agreement. All other numbers are descriptive. Three five-sample batches give a spread across runs, reported next to the bootstrap intervals. Results are reported per source, model and prompt and never pooled (row~22). A conclusion is stated as general only where all prompts agree (question~3).
 
-\item \textbf{Runtime and memory.}\label{it:runtime}
-All PoC runs used one NVIDIA RTX 4070 SUPER (12\,GB) with vLLM and 4-bit weights.
-Five samples took 2--9 minutes per model and language (617 PL and 2,682 EN paragraphs), while the per-technique pass for token probability took three to four times longer.
-Table~\ref{tab:runtime} gives the load time and memory from \texttt{scripts/bench.py}.
-The memory is mostly cache that vLLM reserves in advance (82--86\% of the card), so it does not really show how much memory each model needs -
-rather that each model fits on a 12\,GB card.
+\textit{Order and compute.}
+At the rates of Table~\ref{tab:runtime}, the runs take about 14 GPU-hours, model loading included:
+\begin{itemize}
+\item 2.4 for E1 on SemEval with the PoC prompt;
+\item 3.2 for the other two prompts (assuming few-shot is twice as slow);
+\item 1.1 for the replicate batches;
+\item under 1.5 for E4, E5, E7 and E8;
+\item about 5 for MIPD, which is extrapolated and the least certain.
+\end{itemize}
+SemEval runs on the 12\,GB card, MIPD on the 16\,GB card, and E4 and E7 on the faculty cluster (Item~\ref{it:runtime}). If time runs short we cut, in this order, the English few-shot prompt, the English replicate batches and then English altogether (row~27). Polish SemEval and MIPD are kept.
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
-\small
-\begin{tabular}{@{}lrr@{}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{4.5cm}@{}}
 \hline
-Model & Load (s) & GPU memory (GB) \\
+Experiment & Data and runs & Measured & Expected \\
 \hline
-Bielik-11B v3 & 39 & 11.8 \\
-PLLuM-12B & 58 & 10.7 \\
-Mistral-NeMo-12B & 36 & 10.9 \\
+E1 Paragraph routing on the test set (RQ1, RQ2) & SemEval PL and EN dev, MIPD test; three models, three prompts (Polish instructions only for Polish texts, zero-shot only for MIPD); five samples, greedy answer, P(Yes), stated confidence & AUROC of every signal; coverage at each target; annotator hours saved and GPU-hours & As on val: agreement is no better than the number of techniques or token probability, no five-run policy reaches 90\%, and the accepted items are almost all ``no technique''. We revise this if, on disinformative MIPD articles, agreement beats both with non-overlapping intervals (question~4). \\
+E2 Decision routing (RQ5; questions~11, 13, 17) & Runs of E1 & Per-technique AUROC of P(Yes), of the share of samples, of TF-IDF and of their regression; final micro-F1 against annotator minutes & P(Yes) ranks decisions better than the share of samples (val: macro AUROC 0.77--0.82 vs.\ 0.60--0.64); for the same final micro-F1, decision routing needs less annotator time than paragraph routing. \\
+E3 Signal combination (RQ5) & Regressions of Table~\ref{tab:poc-signals}, fitted on all of val and applied to the test set & AUROC gained from adding agreement, with paired intervals; also per decision & A gain of at most 0.02, with an interval that includes zero for most models and sources. \\
+E4 Binary task (RQ3) & SemEval PL, the same paragraphs, question ``any technique?''; three models; five samples, greedy answer with P(Yes), stated confidence; thresholds on val, tested on dev. Baseline without new runs: whether the multilabel vote is empty. \todo{The binary-task script (branch \texttt{feat/binary-task}) uses the earlier pipeline: temperature 0.7 and its pilot and calibration split. Align it with these settings or state the difference.} & Accuracy and F1 of the yes/no answer; AUROC of agreement, P(Yes), stated confidence and text length; routing at the targets & More unanimous answers than for the full label set. Agreement, which has only three values with five samples, stays below P(Yes) and text length. The dedicated question is no more accurate than whether the multilabel vote is empty. \\
+E5 How self-consistent the models are (RQ4) & All runs of E1; seeds 1 and 2 for the five samples on dev (PoC prompt); temperatures 0.5 and 1.5 for PLLuM and Mistral-NeMo on PL val (Bielik done, question~10) & Unanimous share, mean $H$ and share of unanimous wrong answers per model, prompt and temperature; agreement from 3, 5 and 15 samples; spread across batches & Unanimity depends on the model and the temperature more than on the prompt. The models agree with themselves far more than annotators agree with each other (E6). Fifteen samples do not raise AUROC (earlier pipeline: Jaccard 0.569 with both 5 and 15). \\
+E6 Human reference and time (rows~9, 29; questions~8, 13) & 40 PL and 40 EN val paragraphs and 15 MIPD validation articles, each annotated in full by two of us with the definitions the models see, and timed. On 20 more paragraphs per language, only the techniques that a decision-level policy routes are checked & Median seconds per item and per checked technique; Cohen's $\kappa$ between annotators over technique decisions; each annotator's exact-set accuracy and micro-F1 against gold & Annotators stay below 95\% exact-set accuracy, so the annotator target is lower than the fixed ones. Checking a few listed techniques takes a fraction of the time of a full annotation. \\
+E7 Quantisation (question~6) & The three models with 16-bit weights on the faculty cluster; PL val, PoC prompt; five samples, greedy answer, P(Yes) & Rank correlation of P(Yes) between 16 and 4 bits; per-technique AUROC; expected calibration error; vote micro-F1; unanimous share & The same ranking (AUROC within the intervals); the calibration may shift. \\
+E8 Stated confidence (question~12) & PLLuM and Bielik, PL val; three wordings (percent 0--100, probability 0--1, a five-step verbal scale), each in Polish and English & Number of distinct answers; AUROC & PLLuM's answer stays constant, so its stated confidence is reported as not usable. Bielik's stays below token probability (earlier pipeline: 0.69 vs.\ 0.80). \\
+E9 Error analysis (question~7) & 20 wrong votes per source on the test set, half of them unanimous; two of us read each without knowing which labels came from the model and which from gold & Error types with counts (missed technique, invented technique, confused technique, doubtful gold label); agreement between the two readers & Unanimous errors are mostly missed techniques, a minority of them with a doubtful gold label. \\
 \hline
 \end{tabular}
-\caption{Model load time and GPU memory in use, RTX 4070 SUPER (12\,GB), 4-bit weights, vLLM; \texttt{scripts/bench.py}, 22 Nov.}
+\caption{Experiments planned for Phase~3. Item~\ref{it:experiments} gives the splits, settings, signals and statistics. Val is the validation split; dev is the official SemEval dev split, used as the test set. Rows refer to App.~\ref{app:rebuttal} and questions to App.~\ref{app:qa}. The expected results were written before any test result existed.}
+\label{tab:experiments}
+\end{table*}
+
+\item \textbf{Runtime and memory.}\label{it:runtime}
+\textit{Hardware and software.} The runs timed below used one RTX 4070 SUPER (12\,GB, of which the desktop takes about 2\,GB), in our Docker image with vLLM 0.33.0 and PyTorch 2.14, offline engine and 4-bit AWQ weights. The second card, an RTX 5070 Ti (16\,GB), takes the runs that need more memory, such as MIPD. \todo{Owner of the RTX 5070 Ti: add your specification and setup (CPU, RAM, OS, driver and CUDA version, Docker or native, GPU\_MEM\_UTIL and other \texttt{.env} settings, measured throughput from \texttt{scripts/bench.py}).} Some runs also use the faculty cluster Eden (Slurm, 96\,GB GPUs). \todo{Cluster user: say which runs went to the cluster and add its setup (GPU model and count per job, CPU and RAM per node, scheduler and job limits, container or environment, vLLM and CUDA versions, quantization, GPU-hours used, and throughput from \texttt{scripts/bench.py} if possible). Say whether cluster outputs match local runs of the same configuration.}
+
+\textit{Memory.} vLLM reserves a fixed share of the card (80--86\%) for the weights and the KV cache. The weights take about 5.8\,GiB for Bielik and 7.9\,GiB for PLLuM and Mistral-NeMo. Bielik therefore runs with an 8,192-token context, while the 12B models need a 3,072-token context and caps of 32 parallel sequences and 2,048 tokens per step, and at an 80\% share keep only about 1\,GiB of KV cache (about 6,400 tokens, two full-length requests at once). Loading a model takes 36--58\,s (\texttt{scripts/bench.py}).
+
+\begin{table}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\hline
+ & \multicolumn{3}{c}{PL (617)} & \multicolumn{3}{c}{EN (2,682)} \\
+ & B & P & M & B & P & M \\
+\hline
+Five samples & 120 & 115 & 170 & 370 & 390 & 516 \\
+One greedy answer & 48 & 48 & 79 & 120 & 134 & 190 \\
+P(Yes) per technique & 358 & 315 & 305 & 1,212 & 1,036 & 1,036 \\
+\hline
+\end{tabular}
+\caption{Measured wall-clock seconds per run on the SemEval validation split, one RTX 4070 SUPER, model loading excluded. B = Bielik, P = PLLuM, M = Mistral-NeMo. Five samples are one request per paragraph with $n=5$; P(Yes) takes one one-token request per technique (23 PL, 19 EN). Times are stored in each run's \texttt{metrics.json}.}
 \label{tab:runtime}
 \end{table}
 
-\textit{Estimate for Phase~3.}
-The SemEval test set (official dev split) has 800 PL and 3,127 EN paragraphs, so about 1.2 times the validation split.
-Looking at the PoC speed, five samples for three models should take at most about 1.1 GPU-hours, and with the greedy run and the per-technique pass about 5 GPU-hours on one 12\,GB card.
-MIPD articles are about 15 times longer than SemEval paragraphs (median 544 words against 28--39), so we will measure their cost on a small sample first.
-Phase~3 runs will also use the faculty cluster Eden (Slurm, 96\,GB GPUs).
+\textit{Throughput.} Table~\ref{tab:runtime} gives the measured time of every PoC run. Batching is what makes reruns affordable: a single request decodes 61--71 tokens/s, while batched sampling reaches 920--1,290 output tokens/s (\texttt{scripts/bench.py}, 100 PL paragraphs with fixed-length answers). Since the prompt is read once for all five samples, five samples cost two to three times one greedy answer, not five. The most expensive part is P(Yes), which reads the paragraph once per technique, at 10,000--12,500 prompt tokens/s for the 12B models. The runs in Table~\ref{tab:runtime} and the temperature ablation took 1.9 GPU-hours, model loading excluded.
+
+\textit{Compute estimate for Phase~3.} Time per paragraph carries over to new data: for Bielik on the 800 PL dev paragraphs, the estimate from the validation split (62\,s for the greedy answer, 464\,s for P(Yes)) matches the measured runs (61\,s, 463\,s). Running all three models on the SemEval dev split with five samples, a greedy answer and P(Yes) takes 70,686 answers and 233,439 one-token requests, about 2.4 GPU-hours on the 12\,GB card (PL 0.6, EN 1.6, plus loading). EN dev paragraphs are half as long as training ones (21 vs.\ 42 words on average), so the EN figure is an upper bound. MIPD has not been run yet, and its articles are long: of the 1,521 test articles, 10.5\% exceed 3,072 tokens before any prompt with the PLLuM tokenizer (median 1,196 tokens) and 19\% with Bielik's (median 1,531). MIPD is therefore planned for the 16\,GB card with an 8,192-token context, which only 1.4--2.4\% of articles exceed. Extrapolated from the measured prompt rate, P(Yes) for the 11 MIPD techniques takes about 30 minutes per 1,000 articles and model, and dominates the cost; this is an estimate, not a measurement. Human annotation time comes from the timed annotation sample (App.~\ref{app:rebuttal}, row~9).
 
 \item \textbf{Repository and reproducibility.}\label{it:repo}
 \todo{README paths (with and without GPU), pinned versions, pull request link, fresh-clone test.}
@@ -666,7 +752,7 @@ Items refer to the numbered points of Section~1.
 12 & Exact-set correctness is inflated by empty label sets; report per-label AUC and stratify by gold-empty and non-empty (also required revision~5). & Fixed \todo{check} & \todo{AUROC reported separately for gold-empty and non-empty items, plus a trivial control (fewer predicted techniques = more confident). AUROC per item and technique planned.} & Items~\ref{it:poc}, \ref{it:experiments} \\
 13 & Prompt language for English data not defined. & Fixed \todo{check} & \todo{Prompt table per source and language.} & Item~\ref{it:method} \\
 14 & Gemma~4 E2B is much smaller than the Polish 11--12B models (required revision~6). & Fixed & Replaced by Mistral-Nemo-Instruct-2407 (12B), so all three models have 11--12B parameters and fit on a 12\,GB card with 4-bit weights. & Items~\ref{it:poc}, \ref{it:runtime} \\
-15 & No compute estimate (required revision~6). & Fixed & Measured run times of the PoC and an estimate for the Phase~3 test runs (about 5 GPU-hours for SemEval). & Items~\ref{it:experiments}, \ref{it:runtime} \\
+15 & No compute estimate (required revision~6). & Fixed & Run times measured for every PoC run (1.9 GPU-hours in total). The SemEval dev runs of all three models take 70,686 answers and 233,439 one-token requests, about 2.4 GPU-hours on the 12\,GB card; the method is checked against a measured dev run. MIPD is extrapolated (about 30 minutes per 1,000 articles and model) and planned for the 16\,GB card. & Item~\ref{it:runtime} \\
 \multicolumn{5}{@{}l}{\textit{1.4 Text quality and references}}\\
 16 & Abbreviations not defined (required revision~8). & Fixed & Defined at first use (e.g.\ LLM, AUROC, PoC, RQ, AWQ in the text; T3, ST3, ECE, PRR in Table~\ref{tab:sota}). \todo{Check again after the methodology is rewritten.} & whole report \\
 17 & Models and vLLM not cited (required revision~8). & Fixed & Bielik, PLLuM, Mistral NeMo and vLLM added to the references and cited where the models are introduced. & Item~\ref{it:poc} \\
@@ -681,7 +767,7 @@ Items refer to the numbered points of Section~1.
 24 & Operating point hedged with ``if feasible''; pre-register how it is chosen (topic alignment, parallel review~3). & Fixed \todo{check} & \todo{Rule stated before test results: on calibration data, the threshold with the highest coverage whose accepted items reach 95\% (also 90\% and 80\%) exact-set accuracy, with at least 50 accepted items. If no threshold qualifies, this is reported as a negative finding.} & Item~\ref{it:experiments} \\
 25 & Compute and hour-cost pilot (parallel review~3). & Fixed in part, rest deferred to Phase~3 & Compute measured in the PoC now; human hours come from the timed annotation sample (row~9). & Item~\ref{it:runtime} \\
 26 & Add a meaningful negative control (additional evidence). & Fixed & Two trivial signals that need no reruns: the number of techniques in the vote (AUROC 0.77--0.93) and text length (0.57--0.76). Together, in a logistic regression, they beat agreement for every model, and adding agreement raises their AUROC by at most 0.02. Random scores and agreement shuffled across paragraphs score 0.42--0.52. & Item~\ref{it:poc}, Tab.~\ref{tab:poc-signals} \\
-27 & English SemEval adds compute on a card already rated D2 = 4 (topic alignment). & Answered & English is a secondary source with a smaller sample and is the first to be cut if compute runs short. \todo{check} & Item~\ref{it:datasets} \\
+27 & English SemEval adds compute on a card already rated D2 = 4 (topic alignment). & Answered & English is a secondary source and the first to be cut if compute runs short. It is not a large cost: the English dev runs of all three models take about 1.6 GPU-hours. & Items~\ref{it:datasets}, \ref{it:runtime} \\
 \multicolumn{5}{@{}l}{\textit{Questions to answer in the rebuttal}}\\
 28 & How will self-consistency, verbalised confidence and log-probability be compared on identical items? & Answered & All signals score the same voted prediction on the same items, and thresholds are chosen on the same calibration items. & Items~\ref{it:method}, \ref{it:poc} \\
 29 & Annotation hours versus compute cost at the chosen operating point, per task. & Deferred to Phase~3 & Needs the timed annotation sample and the test runs. \todo{Method and pilot estimate stated.} & Item~\ref{it:experiments} \\
