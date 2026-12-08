@@ -675,7 +675,14 @@ P(Yes) per technique & 358 & 315 & 305 & 1,212 & 1,036 & 1,036 \\
 \textit{Compute estimate for Phase~3.} Time per paragraph carries over to new data: for Bielik on the 800 PL dev paragraphs, the estimate from the validation split (62\,s for the greedy answer, 464\,s for P(Yes)) matches the measured runs (61\,s, 463\,s). Running all three models on the SemEval dev split with five samples, a greedy answer and P(Yes) takes 70,686 answers and 233,439 one-token requests, about 2.4 GPU-hours on the 12\,GB card (PL 0.6, EN 1.6, plus loading). EN dev paragraphs are half as long as training ones (21 vs.\ 42 words on average), so the EN figure is an upper bound. MIPD has not been run yet, and its articles are long: of the 1,521 test articles, 10.5\% exceed 3,072 tokens before any prompt with the PLLuM tokenizer (median 1,196 tokens) and 19\% with Bielik's (median 1,531). MIPD is therefore planned for the 16\,GB card with an 8,192-token context, which only 1.4--2.4\% of articles exceed. Extrapolated from the measured prompt rate, P(Yes) for the 11 MIPD techniques takes about 30 minutes per 1,000 articles and model, and dominates the cost; this is an estimate, not a measurement. Human annotation time comes from the timed annotation sample (App.~\ref{app:rebuttal}, row~9).
 
 \item \textbf{Repository and reproducibility.}\label{it:repo}
-\todo{README paths (with and without GPU), pinned versions, pull request link, fresh-clone test.}
+The code is in the team folder \texttt{urban\_trojan\_nizwantowski} of the course repository (pull request \todo{link}).
+Its README explains how to get the data and gives two ways to reproduce our results.
+Without a GPU, about three minutes on a laptop reproduce the frontier check (Item~\ref{it:poc}) from the saved answers in \texttt{data/frontier/} and the baselines without an LLM.
+With a GPU, the README lists the exact commands for the three runs per model and language and for the analysis scripts behind Table~\ref{tab:poc-signals} and Figure~\ref{fig:poc-consistency}.
+Versions are pinned: Python packages in \texttt{uv.lock}, the CUDA base image in the Dockerfile, and the weights of each model by Hugging Face commit in \texttt{configs/models.yaml}.
+SemEval data are not included, because the organisers forbid redistribution; the README says how to register, which files to download and which notebook turns them into our CSV files.
+We tested the path without a GPU on a fresh clone, and it printed the same numbers as in this report.
+Sampled answers are not bit-for-bit reproducible on a GPU, because vLLM's batching changes the numbers slightly, so GPU reruns should land within the reported bootstrap intervals rather than match exactly.
 
 \item \textbf{Data statement.}\label{it:data-statement}
 SemEval-2023 Task~3 EN/PL (research use) and MIPD (CC BY-NC-ND~4.0) are used non-commercially with attribution. All texts are publicly available news and web articles. They contain no personal data beyond public figures named in news reporting, and we collect none. We do not attempt to identify authors, modify the datasets or fine-tune models on them.
