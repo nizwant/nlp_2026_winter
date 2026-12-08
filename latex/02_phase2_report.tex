@@ -83,7 +83,7 @@ To our two original hypotheses, i.e.:
 we add three new questions (RQ stands for ``Research Question''):
 \begin{itemize}
 \item \textbf{RQ3:} Is self-consistency a useful signal on a simpler task?
-We ask the models only whether a paragraph contains any persuasion technique (yes or no) on the same SemEval texts.
+In Phase~3 we will ask the models only whether a paragraph contains any persuasion technique (yes or no) on the same SemEval texts (experiment E4, Table~\ref{tab:experiments}).
 \item \textbf{RQ4:} How self-consistent are the models really?
 We measure how often the runs agree for each model, prompt and temperature, and how often they agree on a wrong answer.
 \item \textbf{RQ5:} Does agreement add anything to cheaper signals?
@@ -108,7 +108,7 @@ Figure~\ref{fig:pipeline} summarises the workflow.
   branch/.style={stage,text width=2.65cm,font=\scriptsize},
   analysis/.style={branch,minimum height=1.55cm},
   flow/.style={-{Latex[length=1.6mm]},semithick,draw=black!65}]
-\node[stage] (data) {\textbf{Three gold-labelled data sources}\\SemEval EN/PL paragraphs; MIPD articles\\Binary task on SemEval PL: any technique?};
+\node[stage] (data) {\textbf{Three gold-labelled data sources}\\SemEval EN/PL paragraphs; MIPD articles\\Planned (Phase~3): binary task on SemEval PL};
 \node[stage,below=of data] (prompts) {\textbf{Three prompts}\\Polish/English zero-shot; Polish few-shot};
 \node[stage,below=of prompts] (runs) {\textbf{Three models; five reruns per batch}\\Bielik, PLLuM, Mistral-NeMo (4-bit, vLLM)};
 \node[analysis,below=6mm of runs.south,xshift=-1.8cm] (prediction)
@@ -626,6 +626,8 @@ At the rates of Table~\ref{tab:runtime}, the runs take about 14 GPU-hours, model
 \end{itemize}
 SemEval runs on the 12\,GB card, MIPD on the 16\,GB card, and E4 and E7 on the faculty cluster (Item~\ref{it:runtime}). If time runs short we cut, in this order, the English few-shot prompt, the English replicate batches and then English altogether (row~27). Polish SemEval and MIPD are kept.
 
+% we are treating binary task as a planned experiment even though we have got some preliminary results on it 
+
 \begin{table*}[t]
 \centering
 \scriptsize
@@ -638,7 +640,7 @@ Experiment & Data and runs & Measured & Expected \\
 E1 Paragraph routing on the test set (RQ1, RQ2) & SemEval PL and EN dev, MIPD test; three models, three prompts (Polish instructions only for Polish texts, zero-shot only for MIPD); five samples, greedy answer, P(Yes), stated confidence & AUROC of every signal; coverage at each target; annotator hours saved and GPU-hours & As on val: agreement is no better than the number of techniques or token probability, no five-run policy reaches 90\%, and the accepted items are almost all ``no technique''. We revise this if, on disinformative MIPD articles, agreement beats both with non-overlapping intervals (question~4). \\
 E2 Decision routing (RQ5; questions~11, 13, 17) & Runs of E1 & Per-technique AUROC of P(Yes), of the share of samples, of TF-IDF and of their regression; final micro-F1 against annotator minutes & P(Yes) ranks decisions better than the share of samples (val: macro AUROC 0.77--0.82 vs.\ 0.60--0.64); for the same final micro-F1, decision routing needs less annotator time than paragraph routing. \\
 E3 Signal combination (RQ5) & Regressions of Table~\ref{tab:poc-signals}, fitted on all of val and applied to the test set & AUROC gained from adding agreement, with paired intervals; also per decision & A gain of at most 0.02, with an interval that includes zero for most models and sources. \\
-E4 Binary task (RQ3) & SemEval PL, the same paragraphs, question ``any technique?''; three models; five samples, greedy answer with P(Yes), stated confidence; thresholds on val, tested on dev. Baseline without new runs: whether the multilabel vote is empty. \todo{The binary-task script (branch \texttt{feat/binary-task}) uses the earlier pipeline: temperature 0.7 and its pilot and calibration split. Align it with these settings or state the difference.} & Accuracy and F1 of the yes/no answer; AUROC of agreement, P(Yes), stated confidence and text length; routing at the targets & More unanimous answers than for the full label set. Agreement, which has only three values with five samples, stays below P(Yes) and text length. The dedicated question is no more accurate than whether the multilabel vote is empty. \\
+E4 Binary task (RQ3) & SemEval PL, the same paragraphs, question ``any technique?''; three models; five samples, greedy answer with P(Yes), stated confidence; thresholds on val, tested on dev. Baseline without new runs: whether the multilabel vote is empty. & Accuracy and F1 of the yes/no answer; AUROC of agreement, P(Yes), stated confidence and text length; routing at the targets & More unanimous answers than for the full label set. Agreement, which has only three values with five samples, stays below P(Yes) and text length. The dedicated question is no more accurate than whether the multilabel vote is empty. \\
 E5 How self-consistent the models are (RQ4) & All runs of E1; seeds 1 and 2 for the five samples on dev (PoC prompt); temperatures 0.5 and 1.5 for PLLuM and Mistral-NeMo on PL val (Bielik done, question~10) & Unanimous share, mean $H$ and share of unanimous wrong answers per model, prompt and temperature; agreement from 3, 5 and 15 samples; spread across batches & Unanimity depends on the model and the temperature more than on the prompt. The models agree with themselves far more than annotators agree with each other (E6). Fifteen samples do not raise AUROC (earlier pipeline: Jaccard 0.569 with both 5 and 15). \\
 E6 Human reference and time (rows~9, 29; questions~8, 13) & 40 PL and 40 EN val paragraphs and 15 MIPD validation articles, each annotated in full by two of us with the definitions the models see, and timed. On 20 more paragraphs per language, only the techniques that a decision-level policy routes are checked & Median seconds per item and per checked technique; Cohen's $\kappa$ between annotators over technique decisions; each annotator's exact-set accuracy and micro-F1 against gold & Annotators stay below 95\% exact-set accuracy, so the annotator target is lower than the fixed ones. Checking a few listed techniques takes a fraction of the time of a full annotation. \\
 E7 Quantisation (question~6) & The three models with 16-bit weights on the faculty cluster; PL val, PoC prompt; five samples, greedy answer, P(Yes) & Rank correlation of P(Yes) between 16 and 4 bits; per-technique AUROC; expected calibration error; vote micro-F1; unanimous share & The same ranking (AUROC within the intervals); the calibration may shift. \\
@@ -772,7 +774,7 @@ Items refer to the numbered points of Section~1.
 28 & How will self-consistency, verbalised confidence and log-probability be compared on identical items? & Answered & All signals score the same voted prediction on the same items, and thresholds are chosen on the same calibration items. & Items~\ref{it:method}, \ref{it:poc} \\
 29 & Annotation hours versus compute cost at the chosen operating point, per task. & Deferred to Phase~3 & Needs the timed annotation sample and the test runs. \todo{Method and pilot estimate stated.} & Item~\ref{it:experiments} \\
 \multicolumn{5}{@{}l}{\textit{Course coordinator, mid-term meeting}}\\
-30 & LLMs are consistent across reruns, so checking self-consistency alone says little. & Accepted & \todo{Three new experiments: a simpler binary task (persuasion present or not) on the same texts, a direct check of how consistent the models are, and direct evidence of how weak the signal is.} The State of the art now covers works on rerun consistency. & Items~\ref{it:sota}, \ref{it:experiments} \\
+30 & LLMs are consistent across reruns, so checking self-consistency alone says little. & Accepted & We plan three new experiments for Phase~3 (Table~\ref{tab:experiments}): a simpler binary task (persuasion present or not) on the same texts (E4), a direct check of how consistent the models are (E5), and whether agreement adds anything to cheaper signals (E3). The State of the art now covers works on rerun consistency. & Items~\ref{it:sota}, \ref{it:experiments} \\
 \end{longtable}
 \endgroup
 
