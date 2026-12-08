@@ -54,7 +54,7 @@
   We test whether this self-consistency predicts if a multilabel annotation of persuasion techniques is correct, and whether it helps to split the work between the model and human annotators.
   We use Polish and English paragraphs from SemEval-2023 Task~3 and Polish MIPD articles, and three open models of similar size: Bielik-11B, PLLuM-12B and Mistral-NeMo-12B, all run in vLLM.
   In our proof of concept each paragraph is labelled by a model five times and the answers are combined by a majority vote for each technique.
-  Agreement does separate correct from wrong votes (AUROC up to 0.84 in Polish and 0.86 in English), but
+  Agreement does separate correct from wrong votes (AUROC, the area under the ROC curve, up to 0.84 in Polish and 0.86 in English), but
   most of the signal comes from paragraphs where all runs answer ``no technique''; on paragraphs that contain persuasion, agreement is close to random.
   Claude Opus~5.5 shows the same pattern on a pilot sample, so the weak signal is not only a matter of model size.
   On the 20\% most confident paragraphs, five runs ranked by agreement are at most 10 points more accurate than a single run, and agreement adds at most 0.02 AUROC to two free signals (number of predicted techniques, text length).
@@ -71,7 +71,7 @@ This study asks whether self-consistency across LLM reruns predicts correctness 
 \textit{Revised research questions.}
 After the Q\&A session and the meeting with the course coordinator, Dr Anna Wróblewska, we changed the focus of the project.
 She pointed out that LLMs are known to give the same answer in most reruns, so measuring self-consistency alone tells us little.
-The PoC partly agrees with this:
+Our proof of concept (PoC) partly agrees with this:
 Bielik and PLLuM give five identical answers on about 40--45\% of Polish paragraphs,
 and agreement does not carry more information than a trivial baseline (trusting the model more when it predicts fewer techniques, Item~\ref{it:poc}).
 To our two original hypotheses, i.e.:
@@ -166,7 +166,7 @@ Continue main inference (M); consistency metrics and confidence baselines (S); E
 \textbf{02 Dec} &
 \textbf{Phase 2:} Main inference and reproducible MR/README (M); preliminary evaluation (S); report and rebuttals (T).\\
 09 Dec &
-Validate outputs and recover failures (M); AUC and confidence comparisons (S); preliminary error analysis (T).\\
+Validate outputs and recover failures (M); AUROC and confidence comparisons (S); preliminary error analysis (T).\\
 16 Dec &
 Routing, calibration and bootstrap (S); GPU performance measurements (M); 20+ classified errors (T).\\
 23 Dec &
@@ -179,7 +179,7 @@ Final results verification (S); report revision and presentation video (T); fina
 \textbf{Phase 3:} Final report, presentation, code and MR (S,T,M).\\
 \hline
 \end{tabular}
-\caption{Weekly plan for 2026/27. S = Sebastian Trojan; T = Tymoteusz Urban; M = Mateusz Nizwantowski. All dates are Wednesdays; January dates refer to 2027.}
+\caption{Weekly plan for 2026/27. S = Sebastian Trojan; T = Tymoteusz Urban; M = Mateusz Nizwantowski. SOTA = state of the art; EDA = exploratory data analysis; MR = merge request. All dates are Wednesdays; January dates refer to 2027.}
 \label{tab:work-plan}
 \end{table}
 
@@ -293,8 +293,8 @@ Ours & Zero-shot prompt, 5 sampled runs, per-technique vote; agreement between r
   & vote micro-F1: PL 0.25 / 0.15 / 0.20, EN 0.30 / 0.22 / 0.23; AUROC of agreement for exact-set correctness, PL: 0.82 / 0.84 / 0.71 (control 0.81 / 0.77 / 0.93) \\
 \hline
 \end{tabular}
-\caption{Published results of the 21 reviewed works and our proof of concept (last row). ST3 = subtask 3, 
-ECE = expected calibration error.}
+\caption{Published results of the 21 reviewed works and our proof of concept (last row). T3 = Task 3, ST3 = subtask 3, 
+ECE = expected calibration error, PRR = prediction rejection ratio.}
 \label{tab:sota}
 \end{table*}
 
@@ -446,7 +446,7 @@ As for MIPD, it has no repeated articles.
 The PoC runs the whole pipeline on real data (prompting, five reruns, voting, consistency scores, a negative control, routing) and tests the assumption the project rests on: that agreement between reruns tells correct annotations from wrong ones. Every number below is reproduced by scripts in the repository.\footnote{\raggedright Generation: \texttt{scripts/semeval\_llm.py} with \texttt{--lang pl} or \texttt{en}, \texttt{--roles val --method list --samples 5 --temperature 1 --top-p 0.95 --top-k 64}, and without the sampling options for the greedy run; token probability with \texttt{--method perlabel}. Analysis: \texttt{scripts/self\_consistency.py}, \texttt{scripts/consistency\_signals.py} and \texttt{scripts/signal\_combination.py}; figure: \texttt{scripts/self\_consistency\_figure.py}; outputs in \texttt{outputs/self\_consistency/}.}
 
 \textit{Setup.}
-SemEval-2023 Task~3, subtask~3, validation split: 30\% of the training articles, drawn by whole article with seed~0 (PL: 617 paragraphs from 44 articles; EN: 2,682 from 134). The official dev split is the test set; no number in this item uses it. Models: Bielik-11B v3~\cite{ociepa2025bielik}, PLLuM-12B~\cite{kocon2025pllum} and Mistral-NeMo-12B~\cite{mistral2024nemo}, all with 4-bit AWQ weights, run offline in vLLM~\cite{kwon2023efficient} on one 12\,GB GPU. One zero-shot prompt lists the technique definitions (23 for PL; 19 for EN, where four techniques are never annotated), and the answer is a JSON list constrained by a schema. Each paragraph gets five samples (temperature 1, top-$p$ 0.95, top-$k$ 64), one greedy answer and, in a separate greedy pass with one request per technique, the probability of ``Yes'' from the token log-probabilities. The prediction is the per-technique majority vote~\cite{wang2023selfconsistency}. Disagreement is $H=\sum_{i<j} d_H(s_i,s_j)$, the Hamming distance between the 0/1 technique vectors summed over the ten pairs of samples ($H=0$: all five identical). We also compute the proposal's primary score, mean pairwise Jaccard similarity, and the frequency of the most common label set. The negative control is the number of techniques in the vote (fewer = more confident), which a single run also provides. Five samples took 2--9 minutes per model and language.
+SemEval-2023 Task~3, subtask~3, validation split: 30\% of the training articles, drawn by whole article with seed~0 (PL: 617 paragraphs from 44 articles; EN: 2,682 from 134). The official dev split is the test set; no number in this item uses it. Models: Bielik-11B v3~\cite{ociepa2025bielik}, PLLuM-12B~\cite{kocon2025pllum} and Mistral-NeMo-12B~\cite{mistral2024nemo}, all with 4-bit weights (AWQ, activation-aware weight quantisation), run offline in vLLM~\cite{kwon2023efficient} on one 12\,GB GPU. One zero-shot prompt lists the technique definitions (23 for PL; 19 for EN, where four techniques are never annotated), and the answer is a JSON list constrained by a schema. Each paragraph gets five samples (temperature 1, top-$p$ 0.95, top-$k$ 64), one greedy answer and, in a separate greedy pass with one request per technique, the probability of ``Yes'' from the token log-probabilities. The prediction is the per-technique majority vote~\cite{wang2023selfconsistency}. Disagreement is $H=\sum_{i<j} d_H(s_i,s_j)$, the Hamming distance between the 0/1 technique vectors summed over the ten pairs of samples ($H=0$: all five identical). We also compute the proposal's primary score, mean pairwise Jaccard similarity, and the frequency of the most common label set. The negative control is the number of techniques in the vote (fewer = more confident), which a single run also provides. Five samples took 2--9 minutes per model and language.
 
 \textit{Are the models self-consistent?}
 In our environment check, greedy decoding gave identical outputs across repeated runs and processes (Bielik), so at temperature~0 there is no disagreement to use. With sampling, all five answers agree on 45\%, 40\% and under 1\% of PL paragraphs for Bielik, PLLuM and Mistral-NeMo (EN: 44\%, 30\%, under 1\%). How consistent a model is depends on the model and on the decoding settings: for Bielik in Polish, raising the temperature from 0.5 to 1.5 lowers the share of unanimous paragraphs from 58\% to 34\% without making agreement a better signal (App.~\ref{app:qa}, question~10).
@@ -563,7 +563,33 @@ Validation split only and one prompt; the temperature was varied only for Bielik
 \end{enumerate}
 
 \item \textbf{Runtime and memory.}\label{it:runtime}
-\todo{Measured inference time, GPU memory and throughput per run; hardware (RTX 4070 SUPER 12 GB, RTX 5070 Ti 16 GB). Source: \texttt{summary.json}, \texttt{meta.json}.}
+All PoC runs used one NVIDIA RTX 4070 SUPER (12\,GB) with vLLM and 4-bit weights.
+Five samples took 2--9 minutes per model and language (617 PL and 2,682 EN paragraphs), while the per-technique pass for token probability took three to four times longer.
+Table~\ref{tab:runtime} gives the load time and memory from \texttt{scripts/bench.py}.
+The memory is mostly cache that vLLM reserves in advance (82--86\% of the card), so it does not really show how much memory each model needs -
+rather that each model fits on a 12\,GB card.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\hline
+Model & Load (s) & GPU memory (GB) \\
+\hline
+Bielik-11B v3 & 39 & 11.8 \\
+PLLuM-12B & 58 & 10.7 \\
+Mistral-NeMo-12B & 36 & 10.9 \\
+\hline
+\end{tabular}
+\caption{Model load time and GPU memory in use, RTX 4070 SUPER (12\,GB), 4-bit weights, vLLM; \texttt{scripts/bench.py}, 22 Nov.}
+\label{tab:runtime}
+\end{table}
+
+\textit{Estimate for Phase~3.}
+The SemEval test set (official dev split) has 800 PL and 3,127 EN paragraphs, so about 1.2 times the validation split.
+Looking at the PoC speed, five samples for three models should take at most about 1.1 GPU-hours, and with the greedy run and the per-technique pass about 5 GPU-hours on one 12\,GB card.
+MIPD articles are about 15 times longer than SemEval paragraphs (median 544 words against 28--39), so we will measure their cost on a small sample first.
+Phase~3 runs will also use the faculty cluster Eden (Slurm, 96\,GB GPUs).
 
 \item \textbf{Repository and reproducibility.}\label{it:repo}
 \todo{README paths (with and without GPU), pinned versions, pull request link, fresh-clone test.}
@@ -639,11 +665,11 @@ Items refer to the numbered points of Section~1.
 \multicolumn{5}{@{}l}{\textit{1.3 Solution concept and plan}}\\
 12 & Exact-set correctness is inflated by empty label sets; report per-label AUC and stratify by gold-empty and non-empty (also required revision~5). & Fixed \todo{check} & \todo{AUROC reported separately for gold-empty and non-empty items, plus a trivial control (fewer predicted techniques = more confident). AUROC per item and technique planned.} & Items~\ref{it:poc}, \ref{it:experiments} \\
 13 & Prompt language for English data not defined. & Fixed \todo{check} & \todo{Prompt table per source and language.} & Item~\ref{it:method} \\
-14 & Gemma~4 E2B is much smaller than the Polish 11--12B models (required revision~6). & Fixed & Replaced by Mistral-Nemo-Instruct-2407 (12B). \todo{Verify: Gemma~4 has no 12B variant - wzięte z PLAN.md} & Item~\ref{it:method} \\
-15 & No compute estimate (required revision~6). & Fixed \todo{check} & \todo{Number of generations and GPU-hours from the throughput measured in the PoC.} & Items~\ref{it:experiments}, \ref{it:runtime} \\
+14 & Gemma~4 E2B is much smaller than the Polish 11--12B models (required revision~6). & Fixed & Replaced by Mistral-Nemo-Instruct-2407 (12B), so all three models have 11--12B parameters and fit on a 12\,GB card with 4-bit weights. & Items~\ref{it:poc}, \ref{it:runtime} \\
+15 & No compute estimate (required revision~6). & Fixed & Measured run times of the PoC and an estimate for the Phase~3 test runs (about 5 GPU-hours for SemEval). & Items~\ref{it:experiments}, \ref{it:runtime} \\
 \multicolumn{5}{@{}l}{\textit{1.4 Text quality and references}}\\
-16 & Abbreviations not defined (required revision~8). & Fixed \todo{check} & Defined at first use in the State of the art. \todo{Check the rest of the report at the end.} & whole report \\
-17 & Models and vLLM not cited (required revision~8). & Fixed \todo{check} & Bielik, PLLuM, Mistral NeMo and vLLM added to the references. \todo{Cite them in the methodology.} & Item~\ref{it:method} \\
+16 & Abbreviations not defined (required revision~8). & Fixed & Defined at first use (e.g.\ LLM, AUROC, PoC, RQ, AWQ in the text; T3, ST3, ECE, PRR in Table~\ref{tab:sota}). \todo{Check again after the methodology is rewritten.} & whole report \\
+17 & Models and vLLM not cited (required revision~8). & Fixed & Bielik, PLLuM, Mistral NeMo and vLLM added to the references and cited where the models are introduced. & Item~\ref{it:poc} \\
 18 & Three language errors. & Fixed & The three sentences were removed when the State of the art was rewritten. & Item~\ref{it:sota} \\
 \multicolumn{5}{@{}l}{\textit{1.5 Data statement}}\\
 19 & Data statement does not cover model outputs. & Fixed \todo{check} & \todo{Where raw outputs are stored, who has access, what is released (label decisions and probabilities by item ID, no text).} & Item~\ref{it:data-statement} \\
@@ -651,9 +677,9 @@ Items refer to the numbered points of Section~1.
 20 & Agree a division of roles with the sibling team (idczak\_twardowski\_wnek) and the supervisor (required revision~3). & \todo{} & \todo{potwierdzenie od Soveatin} & \todo{} \\
 21 & Ethics paragraph; licence of each model (required revision~7). & Fixed \todo{check} & \todo{New ethics paragraph; licence of each model.} & Items~\ref{it:method}, \ref{it:data-statement} \\
 22 & Do not pool scores across the MIPD and SemEval tasks (required revision~9, parallel review~1). & Fixed & All results are reported separately for each source, model and prompt; no pooled score is computed. & Items~\ref{it:poc}, \ref{it:experiments} \\
-23 & How label sets are normalised before voting; whether all signals are calibrated on the same cases (required revision~10, parallel review~2). & Fixed \todo{check} & \todo{Each answer is turned into a fixed-order 0/1 vector over all techniques, and the vote is taken per technique. All signals score the same voted prediction and use the same calibration items.} & Item~\ref{it:method} \\
+23 & How label sets are normalised before voting; whether all signals are calibrated on the same cases (required revision~10, parallel review~2). & Fixed & Each answer is turned into a 0/1 vector over all techniques in a fixed order, and the vote is taken per technique. Agreement, token probability and the controls all score the same voted prediction on the same validation paragraphs; only the one-run policies score the greedy answer. & Item~\ref{it:poc} \\
 24 & Operating point hedged with ``if feasible''; pre-register how it is chosen (topic alignment, parallel review~3). & Fixed \todo{check} & \todo{Rule stated before test results: on calibration data, the threshold with the highest coverage whose accepted items reach 95\% (also 90\% and 80\%) exact-set accuracy, with at least 50 accepted items. If no threshold qualifies, this is reported as a negative finding.} & Item~\ref{it:experiments} \\
-25 & Compute and hour-cost pilot (parallel review~3). & Fixed in part, rest deferred to Phase~3 & \todo{Compute measured in the PoC now; human hours come from the timed annotation sample (row 9).} & Item~\ref{it:runtime} \\
+25 & Compute and hour-cost pilot (parallel review~3). & Fixed in part, rest deferred to Phase~3 & Compute measured in the PoC now; human hours come from the timed annotation sample (row~9). & Item~\ref{it:runtime} \\
 26 & Add a meaningful negative control (additional evidence). & Fixed & Two trivial signals that need no reruns: the number of techniques in the vote (AUROC 0.77--0.93) and text length (0.57--0.76). Together, in a logistic regression, they beat agreement for every model, and adding agreement raises their AUROC by at most 0.02. Random scores and agreement shuffled across paragraphs score 0.42--0.52. & Item~\ref{it:poc}, Tab.~\ref{tab:poc-signals} \\
 27 & English SemEval adds compute on a card already rated D2 = 4 (topic alignment). & Answered & English is a secondary source with a smaller sample and is the first to be cut if compute runs short. \todo{check} & Item~\ref{it:datasets} \\
 \multicolumn{5}{@{}l}{\textit{Questions to answer in the rebuttal}}\\
