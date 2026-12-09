@@ -10,7 +10,7 @@ Supervisor: Soveatin Kuntur - soveatin.kuntur.dokt@pw.edu.pl
 ## Useful Resources
 
 - course main repo: https://github.com/grant-TraDA/NLP-2026W
-- reports (LaTeX sources): `latex/`
+- deliverables (reports, presentations) can be found in `deliverables/`; LaTeX sources: `latex/`
 
 | Phase | Deliverables | Points | Deadline |
 | --- | --- | ---: | --- |
