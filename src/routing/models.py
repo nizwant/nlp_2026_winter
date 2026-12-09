@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 from dataclasses import dataclass, field
+from datetime import datetime
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +68,37 @@ def llm_kwargs(spec: ModelSpec, **overrides: Any) -> dict[str, Any]:
         **machine_limits(),
         **spec.engine_args,
         **overrides,
+    }
+
+
+def _command(*args: str) -> str | None:
+    try:
+        return subprocess.run(args, capture_output=True, text=True, check=True, timeout=20,
+                              cwd=ROOT).stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _version(package: str) -> str | None:
+    try:
+        return version(package)
+    except PackageNotFoundError:
+        return None
+
+
+def run_environment() -> dict[str, Any]:
+    """What a run log needs besides its options: code version, package versions, GPU and the
+    environment variables that change vLLM's numbers. Read without touching CUDA."""
+    gpu = _command("nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader")
+    return {
+        "started": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "git_commit": _command("git", "rev-parse", "HEAD"),
+        "git_dirty": bool(_command("git", "status", "--porcelain", "--untracked-files=no")),
+        "gpu": gpu.splitlines() if gpu else None,
+        "vllm": _version("vllm"),
+        "torch": _version("torch"),
+        "VLLM_BATCH_INVARIANT": os.environ.get("VLLM_BATCH_INVARIANT", "0"),
+        "VLLM_USE_FLASHINFER_SAMPLER": os.environ.get("VLLM_USE_FLASHINFER_SAMPLER"),
     }
 
 

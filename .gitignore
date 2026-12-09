@@ -245,3 +245,8 @@ topic
 /outputs/*
 !/outputs/env_check/
 !/outputs/bench/
+
+# CPU-only environment from the README, and the organisers' raw SemEval files (not redistributable)
+/.cpu/
+/data/sem_eval/en/
+/data/sem_eval/pl/

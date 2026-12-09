@@ -10,7 +10,7 @@ Supervisor: Soveatin Kuntur - soveatin.kuntur.dokt@pw.edu.pl
 ## Useful Resources
 
 - course main repo: https://github.com/grant-TraDA/NLP-2026W
-- overleaf lind with reports: https://www.overleaf.com/project/6ae711011f26b6a0c20dceb7
+- reports (LaTeX sources): `latex/`
 
 | Phase | Deliverables | Points | Deadline |
 | --- | --- | ---: | --- |
@@ -48,6 +48,7 @@ One Docker image holds everything: vLLM (as a Python library or as an OpenAI-com
 - NVIDIA driver **580 or newer**: `nvidia-smi` must report `CUDA Version: 13.0` or higher.
 - Docker with the NVIDIA runtime. On Ubuntu with apt-installed Docker: install `nvidia-container-toolkit`, then `sudo nvidia-ctk runtime configure --runtime=docker && sudo systemctl restart docker`. The snap Docker package already includes the runtime. Test with:
   `docker run --rm --runtime=nvidia -e NVIDIA_VISIBLE_DEVICES=all ubuntu:24.04 nvidia-smi`
+- Docker Desktop on Windows has no `nvidia` runtime: replace `runtime: nvidia` with `gpus: all` in `compose.yaml`.
 - About 20 GB of disk for the image (18 GB measured), plus 6–8 GB per model.
 
 ### First run
@@ -66,7 +67,7 @@ docker compose run --rm dev python scripts/check_env.py
 docker compose run --rm dev                   # shell with the GPU; the repo is mounted at /workspace
 docker compose up jupyter                     # JupyterLab, URL with token in the log; http://127.0.0.1:8888
 MODEL=pllum docker compose up vllm            # OpenAI-compatible API at http://127.0.0.1:8000/v1
-docker compose run --rm dev pytest
+docker compose run --rm dev pytest                # CPU-only tests, a few seconds
 ```
 
 The repository is bind-mounted, so code edits take effect without rebuilding. The host Hugging Face cache (`~/.cache/huggingface`) is mounted too, so weights are downloaded once. vLLM, Triton and torch.compile caches persist in the `cache` volume. Rebuild only when `pyproject.toml` or `uv.lock` changes.
@@ -139,13 +140,13 @@ The SemEval files are **not in the submitted code**. The organisers allow use "o
 
 1. Register a team at https://propaganda.math.unipd.it/semeval2023task3/ (at least one member needs a public research profile or a research affiliation). The passcode arrives by e-mail; download the data from the team page.
 2. For `en` and `pl`, copy `train-labels-subtask-3.txt`, `train-labels-subtask-3.template`, `dev-labels-subtask-3.txt` and `dev-labels-subtask-3.template` to `data/sem_eval/<lang>/`.
-3. Run the SemEval cells of `notebooks/02_data_preparation.ipynb` (the MIPD cells above them need the original MIPD files and can be skipped). It writes `data/sem_eval/en.csv` and `data/sem_eval/pl.csv`, one row per paragraph with a 0/1 column per technique. It also recovers 16 Polish paragraphs that are glued to the previous line in the raw text file.
+3. Run `python scripts/prepare_semeval.py`. It needs only pandas, so it runs in the Docker shell or in the CPU environment below, in a few seconds. It writes `data/sem_eval/en.csv` (12,625 paragraphs) and `data/sem_eval/pl.csv` (3,110), one row per paragraph with a 0/1 column per technique. It also recovers 16 Polish paragraphs that are glued to the previous line in the raw text file. The SemEval cells of `notebooks/02_data_preparation.ipynb` run the same script.
 
-`data/sem_eval/task3_def.csv` (technique names and definitions) is ours and is in the repository. Test labels are not public, so only train and dev are used: `routing.semeval.load` splits train by whole articles into `pool` (70%) and `val` (30%, seed 0), and the official dev split is our test set.
+`data/sem_eval/task3_def.csv` (the 23 technique names with the short English definitions that the prompts use) is in the repository. Test labels are not public, so only train and dev are used: `routing.semeval.load` splits train by whole articles into `pool` (70%) and `val` (30%, seed 0), and the official dev split is our test set.
 
 ### MIPD
 
-MIPD (CC BY-NC-ND 4.0) comes from https://github.com/ArkadiusDS/MIPD. The files we use are already in `data/mipd/` (`articles.csv`, `manipulation.csv`, `intention.csv`, `credibility.csv`), built from the original files: the first three with `notebooks/02_data_preparation.ipynb`, and `credibility.csv` (credible or disinformative) from the `data/disinformation/` folder of MIPD. Techniques were annotated only in disinformative articles.
+MIPD (CC BY-NC-ND 4.0) comes from https://github.com/ArkadiusDS/MIPD. The files we use are already in `data/mipd/` (`articles.csv`, `manipulation.csv`, `intention.csv`, `credibility.csv`), built from the original files: the first three with the MIPD cells of `notebooks/02_data_preparation.ipynb` (which need MIPD's own files, not in this repository, copied to `data/mipd/`), and `credibility.csv` (credible or disinformative) from the `data/disinformation/` folder of MIPD. Techniques were annotated only in disinformative articles.
 
 ## Reproducing the results
 
@@ -153,15 +154,20 @@ All commands run from the repository root. Outputs go to `outputs/`, which is gi
 
 ### Without a GPU (about 3 minutes)
 
-Two results of the Phase 2 report need no GPU and no model download, only the SemEval CSVs from above:
+Two results of the Phase 2 report need no GPU and no model download, only the SemEval CSVs from above. You need [uv](https://docs.astral.sh/uv/) (tested with 0.13.9; `pip install uv` or `curl -LsSf https://astral.sh/uv/install.sh | sh`). The packages get the versions in `uv.lock`, without vLLM and PyTorch:
 
 ```bash
 uv venv -p 3.12 .cpu
-VIRTUAL_ENV=.cpu uv pip install pandas numpy scipy scikit-learn matplotlib pyyaml tqdm
+uv export -q --frozen --no-hashes --no-emit-project -o .cpu/constraints.txt   # versions from uv.lock
+VIRTUAL_ENV=.cpu uv pip install -c .cpu/constraints.txt \
+    pandas numpy scipy scikit-learn matplotlib pyyaml tqdm nbconvert ipykernel pytest   # ~30 s
 VIRTUAL_ENV=.cpu uv pip install --no-deps -e .
-.cpu/bin/python scripts/frontier_opus.py analyze   # frontier check (Claude Opus 5.5 vs Bielik), ~20 s
-.cpu/bin/python scripts/semeval_baselines.py      # baselines without an LLM, PL, ~2 min
+.cpu/bin/python scripts/frontier_opus.py analyze   # frontier check (Claude Opus 5.5 vs Bielik), ~10 s
+.cpu/bin/python scripts/semeval_baselines.py      # baselines without an LLM, PL, ~1 min
+.cpu/bin/pytest -q                                # 8 tests, ~2 s
 ```
+
+`uv.lock` covers Linux on x86-64 only (WSL2 included). Elsewhere the constraints do not apply and newer versions are installed.
 
 `frontier_opus.py analyze` reads the saved answers in `data/frontier/` and prints the numbers of the frontier check in the report, e.g.:
 
@@ -172,11 +178,17 @@ identical answers in all 5 calls: 56.6%
   Opus    control: fewer techniques  0.957 [0.93, 0.98]
 ```
 
-`semeval_baselines.py` should print, for the Polish dev split, exact-set accuracy 0.471 for always answering "no technique" (the floor in the EDA section) and micro-F1 0.288 for TF-IDF with logistic regression. The EDA notebook (`notebooks/03_eda.ipynb`) also runs on a CPU.
+`semeval_baselines.py` should print, for the Polish dev split, exact-set accuracy 0.471 for always answering "no technique" (the floor in the EDA section) and micro-F1 0.288 for TF-IDF with logistic regression.
+
+The EDA notebook runs on a CPU too, in about 10 s. It rewrites the figures `latex/img/eda_*.pdf` (only their creation date changes) and saves the executed copy in `.cpu/nb/`:
+
+```bash
+.cpu/bin/jupyter nbconvert --to notebook --execute --output-dir .cpu/nb notebooks/03_eda.ipynb
+```
 
 ### With a GPU: the proof of concept
 
-The PoC (Item "Proof of concept" in the report) uses the Docker environment above and the validation split only. For each model (`bielik`, `pllum`, `mistral_nemo`) and language (`pl`, `en`) there are three runs:
+The PoC (Item "Proof of concept" in the report) uses the Docker environment above and the validation split only. The first run downloads the image layers (the built image takes 18 GB) and the weights: 5.8 GB for Bielik and 7.8 GB each for PLLuM and Mistral-NeMo. For each model (`bielik`, `pllum`, `mistral_nemo`) and language (`pl`, `en`) there are three runs:
 
 ```bash
 M=bielik; L=pl
@@ -186,17 +198,43 @@ docker compose run --rm dev python scripts/semeval_llm.py --model $M --lang $L -
 docker compose run --rm dev python scripts/semeval_llm.py --model $M --lang $L --roles val --method perlabel  # P(Yes) -> <M>_perlabel
 ```
 
-On a 12 GB card, PLLuM and Mistral-NeMo need `GPU_MEM_UTIL=0.86 MAX_NUM_SEQS=32 MAX_NUM_BATCHED_TOKENS=2048` in `.env` and `--max-model-len 3072` (see "Models" above). Runs are written to `outputs/semeval_<lang>/<run>/`.
+On a 12 GB card, PLLuM and Mistral-NeMo need `GPU_MEM_UTIL=0.86 MAX_NUM_SEQS=32 MAX_NUM_BATCHED_TOKENS=2048` in `.env` and `--max-model-len 3072` (see "Models" above); `semeval_llm.py` takes the context length from `--max-model-len` (default 8192), not from `MAX_MODEL_LEN`. Runs are written to `outputs/semeval_<lang>/<run>/`.
+
+The 18 runs took 1.8 GPU-hours on the RTX 4070 SUPER, plus 36–58 s to load the model for each run (report, Table "runtime"): per language and model, 2–9 min for five samples, 1–3 min for the greedy answer and 5–20 min for P(Yes). Each run's `config.json` records its options, the model revision and the engine settings, and also the git commit, the vLLM and PyTorch versions, the GPU and `VLLM_BATCH_INVARIANT`. Runs made before 9 Dec 2026, including those of the PoC, have only the options and the model revision; they were all made on the RTX 4070 SUPER with the versions in `outputs/env_check/`.
 
 Then the analysis, for `--lang pl` and `--lang en`:
 
 ```bash
-R="bielik_list_t1_s5 pllum_list_t1_s5 mistral_nemo_list_t1_s5"
-docker compose run --rm dev python scripts/self_consistency.py $R --lang pl
-docker compose run --rm dev python scripts/consistency_signals.py $R --lang pl \
+docker compose run --rm dev python scripts/self_consistency.py \
+    bielik_list_t1_s5 pllum_list_t1_s5 mistral_nemo_list_t1_s5 --lang pl
+docker compose run --rm dev python scripts/consistency_signals.py \
+    bielik_list_t1_s5 pllum_list_t1_s5 mistral_nemo_list_t1_s5 --lang pl \
     --greedy bielik_list pllum_list mistral_nemo_list --perlabel bielik_perlabel pllum_perlabel mistral_nemo_perlabel
 docker compose run --rm dev python scripts/signal_combination.py bielik pllum mistral_nemo --lang pl
 docker compose run --rm dev python scripts/self_consistency_figure.py   # after self_consistency.py for pl and en
 ```
 
-They give Table "Self-consistency against free controls" (`outputs/self_consistency/<lang>/signals_val.json` and the output of `signal_combination.py`) and the PoC figure (`latex/img/poc_self_consistency.pdf`). Sampled answers are not bit-for-bit reproducible on a GPU (see "Reproducibility" above), so expect the AUROC values to move within their bootstrap intervals, not to match exactly.
+They give Table "Self-consistency against free controls" (`outputs/self_consistency/<lang>/signals_val.json` and the output of `signal_combination.py`) and the PoC figure (`latex/img/poc_self_consistency.pdf`). The analysis needs no GPU: with the runs in `outputs/`, the same commands with `.cpu/bin/python` instead of `docker compose run --rm dev python` take about 1.5 min for both languages, almost all of it in `signal_combination.py`. Sampled answers are not bit-for-bit reproducible on a GPU (see "Reproducibility" above), so expect the AUROC values to move within their bootstrap intervals, not to match exactly.
+
+Two groups of numbers in the report come from the first version of the pipeline, on branch `poc-pipeline` (its README has the commands): those marked "earlier pipeline" and the gpt-6-luna part of the frontier check.
+
+### Settings and where the metrics are computed
+
+Every setting of the runs is in the commands above and in the report (Appendix "Experimental settings and hardware").
+
+- Sampling: temperature 1, top-p 0.95, top-k 64, seed 0. These are the defaults in the `generation_config.json` of Gemma 4 E2B (our smoke-test model); the three study models ship no sampling defaults. Only the temperature was varied (0.5, 1 and 1.5 for Bielik on the Polish validation split; report, question 10).
+- Tuned on the validation split only: the per-technique thresholds (`routing.semeval.tune_thresholds`), applied unchanged to the test split. The baselines' settings (TF-IDF with logistic regression, C = 4; k = 10 neighbours) are fixed in `scripts/semeval_baselines.py`.
+- Split: `routing.semeval.load` splits the official training data by whole articles (70% pool, 30% validation, seed 0); the official dev split is the test set.
+- Task metrics (micro-F1, macro-F1 over techniques present, exact-set accuracy): `routing.semeval.evaluate`, with scikit-learn.
+- Consistency scores (−H, Jaccard, modal set) and the vote: `sampled_table` in `scripts/consistency_signals.py`. AUROC: `auc` there (scikit-learn; ties count half). Accuracy of the accepted share: `accepted_accuracy`.
+- Bootstrap intervals: `auc_ci` (`consistency_signals.py`) and `bootstrap_ci` (`self_consistency.py`) resample paragraphs; `delta_ci` (`signal_combination.py`) and `frontier_opus.py` resample whole articles.
+
+`pytest` checks the consistency scores, the AUROC, the task metrics and the thresholds on hand-computed examples, the CSV builder (including glued paragraphs), and the split sizes (617 PL and 2,682 EN validation paragraphs).
+
+### Known gaps and assumptions
+
+- **Data access.** SemEval needs registration with the organisers (see "Data"). Without it, nothing in this README can be reproduced: even the frontier check, whose saved answers (labels only) are in `data/frontier/`, reads the gold labels from the SemEval CSVs. The official test labels were never released, so the dev split is our test set.
+- **Raw outputs are private.** The model answers in `outputs/` are not in the repository (see the data statement in the report), so the analysis scripts can be checked only on new GPU runs.
+- **GPU reruns differ slightly.** In vLLM's default mode, seeded samples depend on how requests are batched. `VLLM_BATCH_INVARIANT=1` makes them repeatable, but the 12B models do not fit in that mode on 12 GB.
+- **Platform.** The lock and the Docker image cover Linux on x86-64 with an NVIDIA driver 580 or newer. The image pins its base image and Python packages; the build tools installed with apt are not pinned.
+- **MIPD.** The four CSVs are in the repository; rebuilding them needs MIPD's own files from its GitHub repository.

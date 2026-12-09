@@ -18,7 +18,9 @@ Methods
 
     ... --lang en                     # English SemEval (default: pl)
 
-Writes outputs/semeval_<lang>/<run>/: config.json, metrics.json, predictions_<role>.jsonl.
+Writes outputs/semeval_<lang>/<run>/: config.json (options, engine settings, git commit, package
+versions, GPU, VLLM_BATCH_INVARIANT), metrics.json (scores and seconds per role) and
+predictions_<role>.jsonl.
 """
 
 from __future__ import annotations
@@ -32,7 +34,7 @@ import time
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from routing.models import get_model, make_llm
+from routing.models import get_model, llm_kwargs, make_llm, run_environment
 from routing.semeval import (
     ROOT,
     apply_thresholds,
@@ -114,7 +116,7 @@ def run_list(llm, spec, items, args, labels, defs, neighbours):
     schema = {"type": "object", "additionalProperties": False, "required": ["techniques"],
               "properties": {"techniques": {"type": "array", "items": {"type": "string", "enum": labels}}}}
     params = SamplingParams(
-        n=args.samples, temperature=args.temperature, top_p=args.top_p, seed=0,
+        n=args.samples, temperature=args.temperature, top_p=args.top_p, seed=args.seed,
         **({"top_k": args.top_k} if args.top_k else {}),
         max_tokens=args.max_tokens or (4096 if args.thinking else 256),
         structured_outputs=None if args.thinking else StructuredOutputsParams(json=schema),
@@ -178,6 +180,7 @@ def main() -> None:
     ap.add_argument("--temperature", type=float, default=0.0)
     ap.add_argument("--top-p", type=float, default=1.0)
     ap.add_argument("--top-k", type=int, default=0, help="0 = off")
+    ap.add_argument("--seed", type=int, default=0, help="sampling seed (replicate batches: 1, 2)")
     ap.add_argument("--samples", type=int, default=1,
                     help="samples per item (list method); >1: vote share is the score, thresholds tuned on val")
     ap.add_argument("--max-tokens", type=int, default=None)
@@ -194,11 +197,15 @@ def main() -> None:
         "think" if args.thinking else None, None if args.title else "notitle",
         f"t{args.temperature:g}" if args.temperature else None,
         f"s{args.samples}" if args.samples > 1 else None,
+        f"seed{args.seed}" if args.seed else None,
         f"n{args.limit}" if args.limit else None]))
     out_dir = ROOT / "outputs" / f"semeval_{args.lang}" / name
     out_dir.mkdir(parents=True, exist_ok=True)
+    engine = {k: v for k, v in llm_kwargs(spec, max_model_len=args.max_model_len).items()
+              if k not in ("model", "revision", "tokenizer_revision")}
     (out_dir / "config.json").write_text(json.dumps(
-        {**vars(args), "repo": spec.repo, "revision": spec.revision}, indent=2) + "\n")
+        {**vars(args), "repo": spec.repo, "revision": spec.revision, "engine": engine,
+         "environment": run_environment()}, indent=2) + "\n")
 
     llm = make_llm(spec, max_model_len=args.max_model_len)
     neighbours = Neighbours(df[df.role == "pool"]) if args.shots else None
