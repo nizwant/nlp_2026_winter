@@ -62,16 +62,13 @@
 \section{Introduction}
 \begin{enumerate}
 \item \textbf{Scientific goal of the project.}\label{it:goal}
-This study asks whether self-consistency across LLM reruns predicts correctness of multilabel annotations of persuasion and manipulation techniques in English and Polish texts and supports cost-effective human-model routing. H1: higher self-consistency distinguishes correct from incorrect predictions better than chance across models, data sources and prompting strategies. H2: at comparable annotation quality, consistency-based routing achieves greater automatic coverage than alternative confidence-based approaches, including cheaper single-run methods. We also evaluate risk-coverage trade-offs, human annotation effort saved and additional inference costs. Negative results are considered valid research outcomes.
+This study asks whether self-consistency across LLM reruns predicts correctness of multilabel annotations of persuasion and manipulation techniques in English and Polish texts and supports cost-effective human-model routing. H1: higher self-consistency distinguishes correct from incorrect predictions better than chance across models, data sources and prompting strategies. H2: at comparable annotation quality, consistency-based routing achieves greater automatic coverage than alternative confidence-based approaches, including cheaper single-run methods. We also evaluate risk-coverage trade-offs, human annotation effort saved and additional inference costs. Negative results are considered valid research outcomes. Model comparisons are descriptive, not causal evidence about model size or language specialisation.
 
 \textit{Revised research questions.}
 After the Q\&A session, the course coordinator, Dr Anna Wróblewska, pointed out that LLMs give the same answer in most reruns, so self-consistency alone tells us little.
 Our proof of concept (PoC) partly agrees: Bielik and PLLuM give five identical answers on about 40--45\% of Polish paragraphs, and agreement carries no more information than a trivial baseline (trusting the model more when it predicts fewer techniques, Item~\ref{it:poc}).
 We therefore keep the two hypotheses as research questions (RQs) and add three:
 \textbf{RQ1:} Does higher self-consistency tell correct from wrong annotations better than chance? \textbf{RQ2:} Does routing by self-consistency let the model label more items than other confidence signals at the same quality? \textbf{RQ3:} Is self-consistency useful on a simpler task, the yes/no question whether a paragraph contains any technique (E4, Table~\ref{tab:experiments})? \textbf{RQ4:} How self-consistent are the models really, and how often do they agree on a wrong answer, per model, prompt and temperature? \textbf{RQ5:} Does agreement add anything to cheaper signals (number of predicted techniques, text length, token probability), for whole paragraphs and for single technique decisions?
-
-\item \textbf{Significance of the project.}\label{it:significance}
-Annotation is costly, but LLMs can be consistently wrong. Repeated inference also adds compute cost, so improved routing must be compared with cheaper confidence signals. We evaluate self-consistency for multilabel text classification across English and Polish data, examining its practical cost-quality trade-off across languages and annotation tasks. Model comparisons are descriptive, not causal evidence about model size or language specialisation.
 
 \item \textbf{Concept and work plan.}\label{it:plan}
 Figure~\ref{fig:pipeline} summarises the workflow. The deliverables are the analyses and routing curves of Table~\ref{tab:experiments}, with an operating point chosen by the rule of Item~\ref{it:experiments} or a report that no target is feasible, and the reproducible code of Item~\ref{it:repo}.
@@ -169,7 +166,7 @@ MIPD PL (article) & 15,356 & 15,356 & 11/11 & 544 & 76\% \\
 All numbers come from \texttt{notebooks/03\_eda.ipynb}. The SemEval train split is divided by whole articles (seed~0) into pool and val, which gives 1,693 / 617 / 800 Polish and 6,816 / 2,682 / 3,127 English paragraphs (pool / val / dev); MIPD keeps its official split (10,749 / 3,086 / 1,521 articles).
 
 \textit{Labels.}
-All sources have long tails (Figure~\ref{fig:labels}, Table~\ref{tab:label-counts}); Name Calling, Loaded Language and Doubt lead in Polish, Loaded Language in English. Only 11 of 23 Polish, 9 of 19 English and 8 of 11 MIPD techniques have at least 30 positives in the test split; only these are reported on their own, the rest together as rare techniques.
+All sources have long tails (Table~\ref{tab:label-counts}); Name Calling, Loaded Language and Doubt lead in Polish, Loaded Language in English. Only 11 of 23 Polish, 9 of 19 English and 8 of 11 MIPD techniques have at least 30 positives in the test split; only these are reported on their own, the rest together as rare techniques.
 Empty label sets are a major issue: 47\% of Polish and 61\% of English paragraphs have no technique, so always answering ``no technique'' gets an exact-set accuracy of 0.44 on Polish val and 0.47 on Polish dev (English: 0.59 and 0.64), the baseline for every result. In MIPD 76\% of articles are empty, but 89\% of these are ``credible'' articles, which were never annotated for techniques; among disinformative articles only 26\% are empty and 55\% have two or more techniques (SemEval: 25\% Polish, 15\% English).
 
 \textit{Length.}
@@ -327,7 +324,7 @@ Also, our models more often miss a technique than invent one, so a careless rout
 Persuasion labels are also partly subjective, so our results show agreement with the dataset annotators, not the truth about a text.
 
 \item \textbf{Contribution table.}\label{it:contributions}
-Table~\ref{tab:contributions2} records Phase~2 work, from 5 November to 8 December; Phase~1 work is in Appendix~\ref{app:contrib1} (Table~\ref{tab:contributions}).
+Table~\ref{tab:contributions2} records Phase~2 work, from 5 November to 8 December.
 
 \begin{table}[H]
 \centering
@@ -493,13 +490,6 @@ We ask to restore the points deducted for the SemEval licence in 1.2 and 1.5 (1.
 
 \section{Dataset details}
 \label{app:datasets}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{img/eda_label_frequency.pdf}
-\caption{Label frequencies. Left: SemEval-2023 Task~3, all splits (\% of paragraphs). Right: MIPD, all splits (\% of disinformative articles; credible articles were not annotated for techniques).}
-\label{fig:labels}
-\end{figure}
 
 \begin{figure}[H]
 \centering
@@ -750,26 +740,6 @@ E1--E3 and E5 on the test set: AUROC, coverage, annotator hours and GPU-hours, i
 \end{tabular}
 \caption{Phase~3 plan, 9 December 2026 to 13 January 2027. S = Sebastian Trojan; T = Tymoteusz Urban; M = Mateusz Nizwantowski. E1--E9 refer to Table~\ref{tab:experiments}. SOTA = state of the art; MR = merge request. Dates are Wednesdays and close the week's work.}
 \label{tab:phase3-plan}
-\end{table}
-
-\section{Phase 1 division of work}
-\label{app:contrib1}
-\begin{table}[H]
-\centering
-\footnotesize
-\begin{tabular}{@{}p{1.9cm}@{\hspace{3pt}}p{3.7cm}@{\hspace{3pt}}p{0.5cm}@{}}
-\hline
-Member & Phase 1 contribution & h\\
-\hline
-\shortstack[l]{Tymoteusz\\Urban} & State-of-the-art literature review. & 8\\
-\shortstack[l]{Sebastian\\Trojan} & Scientific goal, concept, methodology, plan, contribution table and LLM-use declaration. & 5\\
-\shortstack[l]{Mateusz\\Nizwantowski} & Repository and Overleaf setup; Datasets and status; data statement. & 8\\
-\hline
-Total & & 21\\
-\hline
-\end{tabular}
-\caption{Phase 1 division of work.}
-\label{tab:contributions}
 \end{table}
 
 \end{document}
