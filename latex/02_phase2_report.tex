@@ -141,7 +141,7 @@ Routing between an LLM and humans has been studied, but on English data, mostly 
 \item \textbf{Datasets.}\label{it:datasets}
 All three sources are READY, downloaded with their gold labels (Table~\ref{tab:datasets}; definitions and frequencies in Appendix~\ref{app:datasets}). Polish data are primary; English SemEval is for cross-lingual comparison.
 
-\textit{SemEval-2023 Task~3}~\cite{piskorski-etal-2023-semeval} was created for a multilingual shared task on news genre, framing and persuasion techniques. It contains news and web articles (2020 to mid-2022) from mainstream and alternative outlets; we use subtask~3, paragraph-level detection of 23 persuasion techniques (19 occur in English). The organisers publish no licence. Their data usage agreement, on the registration page of the task website, allows the data to be used ``only in the context of this shared task, and only for scientific research purposes'' and forbids redistributing them in part or in full; access is given only to registered teams with a member who has a public research profile or a research affiliation. After the Phase~1 review we obtained lawful access to the English and Polish data (App.~\ref{app:grade-review}); users of our code obtain them in the same way (README, Item~\ref{it:repo}). Test gold labels are not public, so only train and dev are used. We split back 16 Polish train paragraphs that the text file glues to the previous line.
+\textit{SemEval-2023 Task~3}~\cite{piskorski-etal-2023-semeval} was created for a multilingual shared task on news genre, framing and persuasion techniques. It contains news and web articles (2020 to mid-2022) from mainstream and alternative outlets; we use subtask~3, paragraph-level detection of 23 persuasion techniques (19 occur in English). The organisers publish no licence. Their data usage agreement, on the registration page of the task website, allows the data to be used ``only in the context of this shared task, and only for scientific research purposes'' and forbids redistributing them in part or in full. The data are given to registered teams: after the Phase~1 review we registered through the standard process, as a team of students, and received the English and Polish data (App.~\ref{app:grade-review}). Users of our code obtain them in the same way (README, Item~\ref{it:repo}). Test gold labels are not public, so only train and dev are used. We split back 16 Polish train paragraphs that the text file glues to the previous line.
 
 \textit{MIPD}~\cite{modzelewski-etal-2024-mipd} was created to study manipulation and intention in Polish online disinformation. It contains 15,356 web articles (mean 767 words) from more than 400 sources, from government sites to propaganda websites, annotated by five professional fact-checkers (two per article, disagreements resolved by discussion). We use only its 11 manipulation-technique labels and keep all articles; credible articles have empty label sets (76\%). The dataset is distributed on GitHub\footnote{\url{https://github.com/ArkadiusDS/MIPD}} under CC BY-NC-ND~4.0.
 
@@ -359,6 +359,7 @@ The LLMs studied in this project are not covered by this declaration: Bielik, PL
 \clearpage
 \appendix
 \onecolumn
+\raggedbottom
 \section{Rebuttal to the Phase 1 review}
 \label{app:rebuttal}
 Each point of the Phase 1 review is listed below with our answer (Fixed, Rejected or Deferred), the change we made and the place in this report where it can be checked.
@@ -382,7 +383,7 @@ Items refer to the numbered points of Section~1.
 5 & ``No study checks\ldots'' claim is too broad. & Fixed & Narrowed: routing between LLMs and humans was studied, but on English, mostly binary or single-label tasks, and mostly with one signal per work (CoAnnotating compares two). Our gap is the comparison of three signals on the same items for multilabel annotation in Polish with open-weight models. & Item~\ref{it:sota}, ``Space for research'' \\
 6 & Six suggested works. & Fixed (5 of 6) & Metadata checked. Added Xiong et al., Wang et al.\ (CHI), Gligori\'c et al., Geng et al.\ and Piskorski et al.\ (2025). Farquhar et al.\ is not added: it is about hallucinations in open question answering, and Xiong et al.\ covers the same comparison closer to our task. We also added eight further works on rerun consistency, uncertainty benchmarks, LLM annotation and our models (e.g.\ Lu et al., Song et al., Vashurin et al., Negi et al.). & Table~\ref{tab:sota}, Item~\ref{it:sota} \\
 \multicolumn{5}{@{}l}{\textit{1.2 Datasets}}\\
-7 & SemEval-2023 Task~3 has no licence and was taken from a third-party mirror (also 1.5 and required revision~1). & Fixed & In Phase~1 the supervisor told us to use the mirror instead (App.~\ref{app:grade-review}). After the review we obtained lawful access to the English and Polish data, and the report and the README no longer refer to the mirror. The organisers publish no licence; their only terms are that the data may be used only within the shared task and only for scientific research. Redistribution through a mirror is not permitted: the terms say the data ``may not be redistributed or shared in part or full with any third party''. & Items~\ref{it:datasets}, \ref{it:data-statement}, App.~\ref{app:grade-review} \\
+7 & SemEval-2023 Task~3 has no licence and was taken from a third-party mirror (also 1.5 and required revision~1). & Fixed & In Phase~1 the supervisor told us to use the mirror instead (App.~\ref{app:grade-review}). After the review we registered a team through the standard process and received the English and Polish data from the organisers; the report and the README no longer refer to the mirror. The organisers publish no licence; their only terms are that the data may be used only within the shared task and only for scientific research. Redistribution through a mirror is not permitted: the terms say the data ``may not be redistributed or shared in part or full with any third party''. & Items~\ref{it:datasets}, \ref{it:data-statement}, App.~\ref{app:grade-review} \\
 8 & Per-label balance only as a figure; ``adequate support'' not defined. & Fixed & Per-label count table per split (Table~\ref{tab:label-counts}). A label is reported on its own if it has at least 30 gold positives in the test split; the others are reported together as ``rare labels''. & Item~\ref{it:eda}, Table~\ref{tab:label-counts} \\
 9 & Timed annotation sample not specified (required revision~4). & Fixed & Specified as experiment E6: 40 SemEval PL and 40 EN validation paragraphs and 15 MIPD validation articles, each annotated in full by two team members with the definitions the models see, and timed. On 20 more paragraphs per language, only the techniques that a decision-level policy routes are checked. The sample gives the seconds per item and per checked technique, the agreement between annotators and each annotator's accuracy against gold. & Item~\ref{it:experiments}, Tab.~\ref{tab:experiments} \\
 10 & Sizes of calibration and test splits and the rule for drawing them missing (required revision~4). & Fixed & Split sizes per source and the drawing rule: the official dev split is the test set, and the train split is divided by whole articles (seed~0) into val (30\%) and pool. 159 pool or val paragraphs have the same text as a dev paragraph; almost all are empty boilerplate, so they are kept. & Item~\ref{it:eda} \\
@@ -458,35 +459,44 @@ Unless stated otherwise, numbers come from the SemEval validation split of Item~
 \section{Additional Rebuttal and Grade Review Requests}
 \label{app:grade-review}
 This appendix is separate from the Phase~2 rebuttal (App.~\ref{app:rebuttal}).
-It asks for a correction of one Phase~1 deduction.
+It asks for a correction of one Phase~1 deduction, for the SemEval licence.
 
 \textit{Original comment.}
-``No licence for SemEval-2023 Task 3 (`research purposes only' is not a licence; the data come from a third-party mirror)'' (1.2), and ``the SemEval licence is again only `research use''' (1.5).
-The assessment summary says this ``costs half credit in both 1.2 and 1.5''.
+``No licence for SemEval-2023 Task 3 (`research purposes only' is not a licence; the data come from a third-party mirror)'' (1.2).
+The assessment summary says the licence ``costs half credit'' in 1.2.
 
 \textit{Rubric criteria.}
-1.2 Datasets and their status (licence, acquisition) and 1.5 Data statement (licence).
+1.2 Datasets and their status (licence, acquisition).
 
 \textit{Argument.}
-We tried the official channel first, but we could not use it.
-The organisers give the data only to registered teams, and their registration page says: ``in case none of the team members has a public research profile nor is affiliated with a research institution or research \& development entity of an organization no access will be granted''.
-As students we meet neither condition, so we asked our supervisor to join the team.
-The supervisor answered by pointing us to the UIUC team's GitHub repository with the words ``Hi I think this one is the data. You can use this instead''.
-The mirror was therefore not our own choice but the route our supervisor told us to use after the official one turned out to be closed to us.
+The comment has two parts: the mirror and the missing licence.
 
-The organisers also publish no licence.
-The only terms are the data usage agreement on the registration page, and its key condition is that the data ``may only be used in the context of this shared task, and only for scientific research purposes''.
+The mirror was our supervisor's instruction, not our choice.
+Before the Phase~1 deadline we wanted the organisers' data.
+They give it only to registered teams, and their registration page warns: ``in case none of the team members has a public research profile nor is affiliated with a research institution or research \& development entity of an organization no access will be granted''.
+We read this as excluding a team of students, so on 1~November we asked our supervisor to join the team.
+A minute later the supervisor answered with a link to the UIUC team's GitHub repository: ``Hi I think this one is the data. You can use this instead''.
+We followed this instruction and named the mirror openly in the Phase~1 report.
+After the Phase~1 review we registered a team through the standard process and received the data from the organisers: a team of students was accepted, so our reading of the warning had been too strict.
+The report and the README now point only to the organisers' registration (App.~\ref{app:rebuttal}, row~7).
+
+There was no licence we could have named.
+The organisers publish none; the only terms are the data usage agreement on the registration page, whose key condition is that the data ``may only be used in the context of this shared task, and only for scientific research purposes''.
 Our Phase~1 statement ``research purposes only'' is a short form of exactly this condition, not a statement of intent that we made up.
-There was no licence name we could have given.
-After the review we still obtained lawful access to the data (App.~\ref{app:rebuttal}, row~7).
 
 \textit{Evidence.}
-Phase~1 report, Section~6 and footnote~1 (the mirror and ``research purposes only'');
-our message to the supervisor and the answer (Microsoft Teams, 1 November 2026);
-the task website\footnote{\url{https://propaganda.math.unipd.it/semeval2023task3/}} and its registration page, which state both the access condition and the terms quoted above.
+Phase~1 report, Item~6 (Datasets) with footnote~1, which names the mirror and says ``research purposes only'', and Item~7 (Data statement, ``research use'').
+The task website\footnote{\url{https://propaganda.math.unipd.it/semeval2023task3/}} and its registration page, which state the access condition and the terms quoted above.
+Our exchange with the supervisor in Microsoft Teams on 1~November 2026, in full:
+\begin{quote}\small
+\textit{Our message, 17:03:} Hi Kuntur Soveatin (DOKT), in order to gain access to the ``SemEval 2023 Task 3'' dataset, we need to register a team at \url{https://propaganda.math.unipd.it/semeval2023task3}. Would it be possible to include you as one of the team members? According to the registration requirements, at least one team member needs to have a research affiliation. Please NOTE, in case none of the team members has a public research profile nor is affiliated with a research institution or research \& development entity of an organization no access will be granted
+
+\textit{Supervisor's answer, 17:04:} [link: ``SemEval23-Task-3-UIUC-Team/data at main'', repository yrf1/SemEval23-Task-3-UIUC-Team] Hi I think this one is the data. You can use this instead
+\end{quote}
 
 \textit{Request.}
-We ask to restore the points deducted for the SemEval licence in 1.2 and 1.5 (1.5 points in total), because we followed the supervisor's instruction and stated the only terms the organisers publish.
+We ask to restore the part of the 1.2 score that was deducted for the SemEval licence, because the mirror followed the supervisor's instruction and we stated the only terms the organisers publish.
+We do not dispute the other two 1.2 findings (the timed sample and the split sizes); Phase~2 fixes them (App.~\ref{app:rebuttal}, rows~9 and~10).
 
 \section{Dataset details}
 \label{app:datasets}

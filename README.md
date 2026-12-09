@@ -138,7 +138,7 @@ Across the two GPUs, outputs are not expected to match even in batch-invariant m
 
 The SemEval files are **not in the submitted code**. The organisers allow use "only in the context of this shared task, and only for scientific research purposes" and forbid redistribution, so everyone has to download them on their own:
 
-1. Register a team at https://propaganda.math.unipd.it/semeval2023task3/ (at least one member needs a public research profile or a research affiliation). The passcode arrives by e-mail; download the data from the team page.
+1. Register a team at https://propaganda.math.unipd.it/semeval2023task3/ (the page asks for a member with a public research profile or a research affiliation; our team of students was accepted). The passcode arrives by e-mail; download the data from the team page.
 2. For `en` and `pl`, copy `train-labels-subtask-3.txt`, `train-labels-subtask-3.template`, `dev-labels-subtask-3.txt` and `dev-labels-subtask-3.template` to `data/sem_eval/<lang>/`.
 3. Run `python scripts/prepare_semeval.py`. It needs only pandas, so it runs in the Docker shell or in the CPU environment below, in a few seconds. It writes `data/sem_eval/en.csv` (12,625 paragraphs) and `data/sem_eval/pl.csv` (3,110), one row per paragraph with a 0/1 column per technique. It also recovers 16 Polish paragraphs that are glued to the previous line in the raw text file. The SemEval cells of `notebooks/02_data_preparation.ipynb` run the same script.
 
