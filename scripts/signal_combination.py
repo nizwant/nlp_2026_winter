@@ -27,6 +27,8 @@ Logistic regressions (standardised features, L2, C = 1) on
 Their scores are out-of-fold: 5-fold cross-validation grouped by article, so no paragraph is scored
 by a model fitted on its own article. Reported: AUROC on all paragraphs and on those whose gold set is
 not empty; the AUROC gain from adding agreement, with a paired 95% bootstrap interval over articles;
+the AUROC gain of the control over -H alone, with the same kind of interval (its own generator, so
+adding it left every other number unchanged);
 exact-set accuracy of the 20% most confident paragraphs (ties broken at random).
 
 Controls (review point 26): random scores, and -H shuffled across paragraphs.
@@ -97,7 +99,7 @@ def greedy_policy(rows: list[dict], p_by_id: dict, labels: list[str], rng) -> di
                for name, s in signals.items()}}
 
 
-def analyse(model: str, lang: str, role: str, texts: dict, articles: dict, rng) -> dict:
+def analyse(model: str, lang: str, role: str, texts: dict, articles: dict, rng, seed: int = 0) -> dict:
     labels = label_names(lang)
     rows, _ = load_rows(f"{model}_list_t1_s5", role, lang)
     t = sampled_table(rows, labels)
@@ -144,6 +146,9 @@ def analyse(model: str, lang: str, role: str, texts: dict, articles: dict, rng) 
         "delta_auroc": round(auc(y, combos["LR cheap"]) - auc(y, single["-H"]), 3),
         "ci": delta_ci(y, single["-H"], combos["LR cheap"], groups, rng)}
     out["single_run"] = greedy_policy(load_rows(f"{model}_list", role, lang)[0], p_by_id, labels, rng)
+    out["control_over_-H"] = {
+        "delta_auroc": round(auc(y, single["control"]) - auc(y, single["-H"]), 3),
+        "ci": delta_ci(y, single["-H"], single["control"], groups, np.random.default_rng(seed))}
     return out
 
 
@@ -158,7 +163,7 @@ def main() -> None:
     df = load(args.lang)
     texts, articles = dict(zip(df.id, df.text)), dict(zip(df.id, df.article_id))
     rng = np.random.default_rng(args.seed)
-    report = {m: analyse(m, args.lang, args.role, texts, articles, rng) for m in args.models}
+    report = {m: analyse(m, args.lang, args.role, texts, articles, rng, args.seed) for m in args.models}
     for m, r in report.items():
         print_model(m, r)
 
@@ -178,6 +183,8 @@ def print_model(model: str, r: dict) -> None:
         print(f"  gain {name}: {g['delta_auroc']:+.3f} [{g['ci'][0]:+.3f}, {g['ci'][1]:+.3f}]")
     g = r["gain_over_-H"]
     print(f"  LR cheap over -H alone: {g['delta_auroc']:+.3f} [{g['ci'][0]:+.3f}, {g['ci'][1]:+.3f}]")
+    g = r["control_over_-H"]
+    print(f"  control over -H alone: {g['delta_auroc']:+.3f} [{g['ci'][0]:+.3f}, {g['ci'][1]:+.3f}]")
     s = r["single_run"]
     print(f"  single greedy run (n={s['n']}, exact {s['exact_accuracy']:.3f}): "
           f"token prob AUROC {s['token prob']['auroc']:.3f} acc@20% {s['token prob']['accepted_20']:.3f}; "
