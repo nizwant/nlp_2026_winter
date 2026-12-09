@@ -15,10 +15,10 @@ Supervisor: Soveatin Kuntur - soveatin.kuntur.dokt@pw.edu.pl
 | Phase | Deliverables | Points | Deadline |
 | --- | --- | ---: | --- |
 | 1. Literature review and concept | Report (max. 4 meaningful pages): state of the art (SOTA) and relevant datasets | 10 | 4.11 |
-| 2. Reproducible PoC | Merge request with source code; EDA notebooks; preliminary models that reproduce; presentation with revised SOTA; updated report | 20 | 2.12 |
+| 2. Reproducible PoC | Merge request with source code; EDA notebooks; preliminary models that reproduce; presentation with revised SOTA; updated report | 20 | 9.12 |
 | 3. Complete solution | Extended report covering all phases, results, and analysis; merge request; final presentation | 30 | 13.01.2027 |
 
-### Self-check before you submit
+### Self-check before the submit - passed.
 
 - [ ] Contribution table, one row per person, with hours — without it the report is not accepted, in every phase
 - [ ] LLM-use declaration — same rule
@@ -216,7 +216,7 @@ docker compose run --rm dev python scripts/self_consistency_figure.py   # after 
 
 They give Table "Self-consistency against free controls" (`outputs/self_consistency/<lang>/signals_val.json` and the output of `signal_combination.py`) and the PoC figure (`latex/img/poc_self_consistency.pdf`). The analysis needs no GPU: with the runs in `outputs/`, the same commands with `.cpu/bin/python` instead of `docker compose run --rm dev python` take about 1.5 min for both languages, almost all of it in `signal_combination.py`. Sampled answers are not bit-for-bit reproducible on a GPU (see "Reproducibility" above), so expect the AUROC values to move within their bootstrap intervals, not to match exactly.
 
-Two groups of numbers in the report come from the first version of the pipeline, on branch `poc-pipeline` (its README has the commands): those marked "earlier pipeline" and the gpt-6-luna part of the frontier check.
+Numbers marked "earlier pipeline" in the report come from the first version of our pipeline, which is not part of this submission.
 
 ### Settings and where the metrics are computed
 

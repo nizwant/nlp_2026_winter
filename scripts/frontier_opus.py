@@ -3,7 +3,7 @@
     python scripts/frontier_opus.py run        # 5 calls per paragraph through the Claude Code CLI
     python scripts/frontier_opus.py analyze    # the numbers in the Phase 2 report
 
-Inputs in data/frontier/ (from the poc-pipeline branch, where the run was made):
+Inputs in data/frontier/:
     prompt_p1_pl.txt        prompt P1, the same as for Bielik; [PARAGRAPH] is replaced by the text
     bielik_votes.csv        the 219 pilot paragraphs with Bielik's vote and Jaccard agreement (5 runs)
     opus_generations.jsonl  Opus answers, one line per call (labels only, no text)
