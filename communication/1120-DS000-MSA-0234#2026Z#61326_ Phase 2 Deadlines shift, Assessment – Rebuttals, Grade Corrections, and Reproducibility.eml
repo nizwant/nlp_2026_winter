@@ -1,0 +1,344 @@
+Received: from DB5PR09MB8696.eurprd09.prod.outlook.com (::1) by
+ DU0PR09MB5787.eurprd09.prod.outlook.com with HTTPS; Thu, 3 Dec 2026 15:39:39
+ +0000
+Received: from AM0P309CA0027.EURP309.PROD.OUTLOOK.COM (2603:10a6:20b:28f::16)
+ by DB5PR09MB8696.eurprd09.prod.outlook.com (2603:10a6:10:64a::19) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.21.688.10; Thu, 3 Dec
+ 2026 15:39:35 +0000
+Received: from AM7PEPF00000057.EURPRD83.prod.outlook.com
+ (2603:10a6:20b:28f:cafe::85) by AM0P309CA0027.outlook.office365.com
+ (2603:10a6:20b:28f::16) with Microsoft SMTP Server (version=TLS1_3,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.21.709.5 via Frontend Transport; Thu, 3
+ Dec 2026 15:39:35 +0000
+Authentication-Results: mx.microsoft.com 1; spf=none (sender IP is
+ 194.29.138.17) smtp.mailfrom=leon.pw.edu.pl; dkim=none (message not signed)
+ header.d=none;dmarc=fail action=none header.from=leon.pw.edu.pl;
+Received-SPF: None (protection.outlook.com: leon.pw.edu.pl does not designate
+ permitted sender hosts)
+Received: from exchange.pw.edu.pl (194.29.138.17) by
+ AM7PEPF00000057.mail.protection.outlook.com (10.167.242.43) with Microsoft
+ SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
+ 15.21.709.2 via Frontend Transport; Thu, 3 Dec 2026 15:39:35 +0000
+Received: from ex1.wut.pl (192.168.129.171) by ex3.wut.pl (192.168.129.173)
+ with Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.2.2562.57; Thu, 3 Dec
+ 2026 16:39:24 +0100
+Received: from prox-mg-02.pw.edu.pl (192.168.129.243) by ex1.wut.pl
+ (192.168.129.171) with Microsoft SMTP Server id 15.2.2562.57 via Frontend
+ Transport; Thu, 3 Dec 2026 16:39:24 +0100
+Received: from prox-mg-02.pw.edu.pl (localhost.localdomain [127.0.0.1])
+	by prox-mg-02.pw.edu.pl (Proxmox) with ESMTP id 27F1022F83
+	for <01161932@pw.edu.pl>; Thu, 03 Dec 2026 16:39:09 +0100 (CET)
+Received-SPF: none (leon.pw.edu.pl: No applicable sender policy available) receiver=prox-mg-02.pw.edu.pl; identity=mailfrom; envelope-from="noreply@leon.pw.edu.pl"; helo=leonprdnas-2026.usos.pw.edu.pl; client-ip=10.10.121.90
+Received: from leonprdnas-2026.usos.pw.edu.pl (leonprdnas-2026.usos.pw.edu.pl [10.10.121.90])
+	by prox-mg-02.pw.edu.pl (Proxmox) with ESMTP id E9A3922F88
+	for <01161932@pw.edu.pl>; Thu, 03 Dec 2026 16:39:07 +0100 (CET)
+Received: by leonprdnas-2026.usos.pw.edu.pl (Postfix, from userid 472)
+	id E174674BB99; Thu,  3 Dec 2026 16:39:07 +0100 (CET)
+To: Mateusz Nizwantowski <01161932@pw.edu.pl>
+Subject: =?utf-8?B?MTEyMC1EUzAwMC1NU0EtMDIzNCMyMDI2WiM2MTMyNjogUGhhc2UgMiBEZWFk?=
+ =?utf-8?B?bGluZXMgc2hpZnQsIEFzc2Vzc21lbnQg4oCTIFJlYnV0dGFscywgR3JhZGUg?=
+ =?utf-8?B?Q29ycmVjdGlvbnMsIGFuZCBSZXByb2R1Y2liaWxpdHk=?=
+Date: Thu, 3 Dec 2026 16:39:07 +0100
+From: =?utf-8?B?QW5uYSBXcsOzYmxld3NrYSAoeiBMZU9OIFBXIDIwMjYvMjAyNyk=?=
+	<noreply@leon.pw.edu.pl>
+Reply-To: Automatyczne powiadomienie - nie odpowiadaj na ten mail
+	<noreply@leon.pw.edu.pl>
+Message-ID: <7ba64e8b33652a802a512b00e4d2bfb18ac4daa89bb33169f5324f51f530d2bc@leon.pw.edu.pl>
+X-Mailer: PHPMailer 6.9.1 (https://github.com/PHPMailer/PHPMailer)
+List-Id: =?utf-8?B?Ik9nxYJvc3plbmlhIiA8bW9vZGxlZm9ydW0zNThAbGVvbi5wdy5lZHUucGw+?=
+List-Help: https://leon.pw.edu.pl/mod/forum/view.php?f=358
+X-Course-Id: 610
+X-Course-Name: 1120-DS000-MSA-0234 # Natural Language Processing
+Precedence: Bulk
+X-Auto-Response-Suppress: All
+Auto-Submitted: auto-generated
+List-Unsubscribe: <>
+In-Reply-To: <7ba64e8b33652a802a512b00e4d2bfb18ac4daa89bb33169f5324f51f530d2bc@leon.pw.edu.pl>
+References: <7ba64e8b33652a802a512b00e4d2bfb18ac4daa89bb33169f5324f51f530d2bc@leon.pw.edu.pl>
+Thread-Topic: =?utf-8?B?MTEyMC1EUzAwMC1NU0EtMDIzNCMyMDI2WiM2MTMyNjogUGhhc2UgMiBEZWFk?=
+ =?utf-8?B?bGluZXMgc2hpZnQsIEFzc2Vzc21lbnQg4oCTIFJlYnV0dGFscywgR3JhZGUg?=
+ =?utf-8?B?Q29ycmVjdGlvbnMsIGFuZCBSZXByb2R1Y2liaWxpdHk=?=
+Thread-Index: 7ba64e8b33652a802a512b00e4d2
+Content-Type: multipart/alternative;
+	boundary="b1=_EdJysJeXchZyYRkAyzu351pRWjzFu56oZ30T58NNI"
+x-ms-exchange-transport-pwpolicy: 535a554d-0bd6-4c31-bafa-aeef17c8f7b5
+Return-Path: noreply@leon.pw.edu.pl
+X-OrganizationHeadersPreserved: ex3.wut.pl
+X-MS-Exchange-Organization-ExpirationStartTime: 03 Dec 2026 15:39:35.4525
+ (UTC)
+X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
+X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
+X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
+X-MS-Exchange-Organization-Network-Message-Id: e5e1d11e-05b9-49c7-643b-08df5153a227
+X-EOPAttributedMessage: 0
+X-MS-Exchange-Organization-MessageDirectionality: Originating
+X-CrossPremisesHeadersPromoted: AM7PEPF00000057.EURPRD83.prod.outlook.com
+X-CrossPremisesHeadersFiltered: AM7PEPF00000057.EURPRD83.prod.outlook.com
+X-MS-PublicTrafficType: Email
+X-MS-TrafficTypeDiagnostic: AM7PEPF00000057:EE_|DB5PR09MB8696:EE_|DU0PR09MB5787:EE_
+X-MS-Exchange-Organization-AuthSource: ex1.wut.pl
+X-MS-Exchange-Organization-AuthAs: Anonymous
+X-OriginatorOrg: pw.edu.pl
+X-MS-Office365-Filtering-Correlation-Id: e5e1d11e-05b9-49c7-643b-08df5153a227
+X-MS-Exchange-Organization-SCL: -1
+X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|3109299003|7049299003|5062899012|4022899009|260918224100599003|7149299003|69100299015|12012899012|260918215300599003|2092899012|3072899012|3092899012|5133699003|3113699003|19002099009|5113699003|4123699006|6133799003|22082099003|261009223027099003|21082099003|16102099003|57112099003|18002099003|12063799003|3023799007|6143699003|13003099007|4076899003|8096899003|261102123227099003|261022113327099003|10067099003|261102130427099003|261022105027099003|261026121527099003|261021121427099003|261028144727099003|261021130227099003|261022115727099003|261022075727099003|261021123027099003|261021135927099003|261026140227099003|261026130827099003;
+X-Forefront-Antispam-Report: CIP:194.29.138.17;CTRY:PL;LANG:en;SCL:-1;SRV:;IPV:CAL;SFV:SKN;H:exchange.pw.edu.pl;PTR:exchange-out.pw.edu.pl;CAT:NONE;SFS:(13230040)(82310400026)(3109299003)(7049299003)(5062899012)(4022899009)(260918224100599003)(7149299003)(69100299015)(12012899012)(260918215300599003)(2092899012)(3072899012)(3092899012)(5133699003)(3113699003)(19002099009)(5113699003)(4123699006)(6133799003)(22082099003)(261009223027099003)(21082099003)(16102099003)(57112099003)(18002099003)(12063799003)(3023799007)(6143699003)(13003099007)(4076899003)(8096899003)(261102123227099003)(261022113327099003)(10067099003)(261102130427099003)(261022105027099003)(261026121527099003)(261021121427099003)(261028144727099003)(261021130227099003)(261022115727099003)(261022075727099003)(261021123027099003)(261021135927099003)(261026140227099003)(261026130827099003);DIR:INB;
+X-MS-Exchange-ABP-GUID: 7c8a4c95-fb97-4b2c-b911-976d49a7e7a1
+X-MS-Exchange-CrossTenant-OriginalArrivalTime: 03 Dec 2026 15:39:35.3805
+ (UTC)
+X-MS-Exchange-CrossTenant-Network-Message-Id: e5e1d11e-05b9-49c7-643b-08df5153a227
+X-MS-Exchange-CrossTenant-Id: 3b50229c-cd78-4588-9bcf-97b7629e2f0f
+X-MS-Exchange-CrossTenant-OriginalAttributedTenantConnectingIp: TenantId=3b50229c-cd78-4588-9bcf-97b7629e2f0f;Ip=[194.29.138.17];Helo=[exchange.pw.edu.pl]
+X-MS-Exchange-CrossTenant-AuthSource: ex1.wut.pl
+X-MS-Exchange-CrossTenant-AuthAs: Anonymous
+X-MS-Exchange-CrossTenant-FromEntityHeader: HybridOnPrem
+X-MS-Exchange-Transport-CrossTenantHeadersStamped: DB5PR09MB8696
+X-MS-Exchange-Transport-EndToEndLatency: 00:00:04.4617515
+X-MS-Exchange-Processed-By-BccFoldering: 15.21.0688.009
+X-Microsoft-Antispam-Mailbox-Delivery:
+	ucf:0;jmr:0;auth:0;dest:I;ENG:(910005)(944506478)(944626604)(920097)(930201)(20251009284)(140003);
+X-Microsoft-Antispam-Message-Info:
+	=?utf-8?B?MThKVVF5eFdKbjc0Sk5RMEM1Z0dqS2N3bjFka2NXQW9qRnMycUtpNGYxWGlq?=
+ =?utf-8?B?SUdXOTNyc3lHS2dzWXh3OHFOKzc1ZGdaZjBPSDN2RnFtMGFiem1XZDNaUi9v?=
+ =?utf-8?B?bVhUdGh5ZkVNT2I3bzRoS1VzMlBoU0lrRmpqQm81TFZVVzdqc0YzSVhSU1gz?=
+ =?utf-8?B?L2pXbno3SVQ3TUVIazU5TTJNbUwxc1FzdkNuU3E5K2hIVytlUXV2emxTNWt2?=
+ =?utf-8?B?ZnRHOVRSMzRJa3V6d1JOYjhzVVd4MW91N3BiRUxmdGF3VTY3NnU1cUZKQkZC?=
+ =?utf-8?B?Q2FXZWtWa3diUi9XMGFNWEd1Z1N5WlZDc08wa2hmS3NyUm13UTlJdllHbGdW?=
+ =?utf-8?B?QUFjQVgwbk4wY0c5WnM5ckkvZ2J2QnlWUVlMNFVWeFpzY2JFWmRuLzBpdzky?=
+ =?utf-8?B?bUJxT3c0RWw5SjlGME1kTWZPd2IvY2I0OUFoQWF3Q1BoZ2ZHTjVHUU5oa3ND?=
+ =?utf-8?B?RjViS0IveW9jWWZ2bUxQamY1QlhkcUtKZFlnNk5xL1JnNXhFUHZCbGhzUnND?=
+ =?utf-8?B?Z3BrL3dQNzV6VEpRakdyZSsvcEFpVnJzbUFuZ0dHRUxRQ1BXQWJOTXdpcmRG?=
+ =?utf-8?B?NTY1VHBRUkRycWRkdU5VRmplVi9QZC9ZWDRFV3dyTlZCL1VMKzdRNkxmS0Z5?=
+ =?utf-8?B?N2FBeUpiUTNVZ0JFYml0QnRxRklNT2luVFBVTUwvYXlsbjZiVDRxOCtMTHh3?=
+ =?utf-8?B?UEdiYm4vWTFrVzF2S0xxS3dsOEp3THdEZC95VlhhTno0UUJ2elhaZzJwYkg2?=
+ =?utf-8?B?aWQ4L2Frd0Y0WG9zTm54V21GdnJOOERObzB4KzhBcnhEMDdtNlM2VjVYZy90?=
+ =?utf-8?B?NysvcHVSc3RjTkhtOFNoa1N5d0lLalpPckVqTVhMWng2TUN2UCtlR1hIcFZB?=
+ =?utf-8?B?WllrL1BoRkdZeUFvTE5wM0dXTjhWQ0hDOFoxRmhEL3dGMVNvbGNaRHBSTHY4?=
+ =?utf-8?B?SVkrRmNqMVBDUE5pbzJMNkRFTVd6RWxOWGJCUjZSZmJqdzBlSXVJbjJ0bnpC?=
+ =?utf-8?B?cXFsaXFsWW01eVJGRTgxZmtKdTE4WUZqWnBrb2kzRk5pREdIaGZsUk9XVzlr?=
+ =?utf-8?B?dG1TNkJpdUxBdFRUdUkvVnUzMHBCVjd2aU1YaVo5WkEyMGRZc3MvWVNyVmtF?=
+ =?utf-8?B?REtTaVlYaUc0OWV4QVJoNG16c1VDOTBKQUZpUUltOHFDT2QwZjlockxmTzdl?=
+ =?utf-8?B?bGgva3FJWFFWd25ha2lBTksyVE0zNzhLR2JLV3pLYktwZlhBa25TU0RMRnlW?=
+ =?utf-8?B?OHkxNDlINXQ2bUx0OVJKdUxnNlJQSXRXRjBvK0c1dFlvYklWQ20vUDVPVGY5?=
+ =?utf-8?B?YjFCdUk2eGZPTExHUDNIN1oxMWdCMDdrZldoNmFsRjIwUCtKVDFzVkZDTnND?=
+ =?utf-8?B?MGJ1dlh1VEl2UDF1NDBORS9VNG5lMHM3NFd3L2gxbFgzUTNOL2ZhM2pHM3hU?=
+ =?utf-8?B?dmovbUxnNlMrVFA3OXhhNFZmb2Q1WFhFNEFWWnUzYi9QS1RUeEVEQ2djTHhI?=
+ =?utf-8?B?QTdJV01kUG1NNDZIS2pLS1g0dFcwVUZzd0NDVDUwMUVjSEVIdnRjZmxVNVNy?=
+ =?utf-8?B?WjBtZTVJL0l2Nm5KZkg4STBpWERoMEMzMnVsK3c3blFXVzFqOWg1WXE5MlVq?=
+ =?utf-8?B?UWVZOVlhcUFBalVzbXZVOGJjTXlGTk1rZUIvdXhQaTE1a3c2MWNiV0lFTXp2?=
+ =?utf-8?B?Yk9MeE5xcGZpajY4Q0RSQ3FsOWtuWnVLZm5GS0JjVEZpL3RrZzh4aitlZVNm?=
+ =?utf-8?B?U0xPOXB0UmIrZkozOGJHMGVsRTVXNWVCY0NjMHFlUmFodDI4M0xGM1pONGpw?=
+ =?utf-8?B?ajFrTzl1clUxL1A0ZjNzRzZySm5wQTRRQUVhQlI5WnorN3FRUWFhaU1hYUMv?=
+ =?utf-8?B?dDFVbi8xSDJuRlEyOG10UkZKRkRIbWlXOGxXcjBsMzlvdTZDVk8rWVdRZ2lS?=
+ =?utf-8?B?ekMwZjlyNDdWV254SkNSQTFEY0o5SHJqVGRTNjNCaHBqNHVDWmdVbmhPQWdq?=
+ =?utf-8?B?V2E5elF4NjhqeE0rSzhGZWhIUFJwdk1YanNyS3FwMkhueWgvd3VaNkxSNmNB?=
+ =?utf-8?B?REF3ZU1yRHNEckF4djE4bEQ3NVQ0dTJpa2Q1cllMMHFaZWxYSm1ka2R0c2Jl?=
+ =?utf-8?B?T2dsN3NnbGJ6K0N5WU5IQkJ1Mk02NmJZMHBqYlRicGlwTGxPbzVEeEZodkxv?=
+ =?utf-8?B?ckxNZCtRbjZ2THN3Q01pdm5pRG1ObVlKWVlzSVdtR2dGUUJYczByUnZlRW1I?=
+ =?utf-8?B?M0d3UWVBaTVxV0dKblY5SmV4cXdpWWZ0NzBGeWxweEZaVTVsVmI5WUNNUTFJ?=
+ =?utf-8?B?dnFrSUtpUmdHQnBxWVlQT1dHYnZvS1pHamg1Qzh2alBwUUF6dUFRRlhkQzhm?=
+ =?utf-8?B?WE01Zm9yYjB1MjZKSzY4N3JmM29qWGtJWW5vdWR1ck9XMmRuK3ZOL0YyTm9h?=
+ =?utf-8?B?SnZ4OC95YlU5YXVIOVRtMWo0NVNGZE13cXZyN0kyeWIvMkhmNm42OEJPeGZZ?=
+ =?utf-8?B?TktQcEI4bkExM1l3NktES3BrbGgyWWNGNTFURjl1c2lVclgxY1FlbEpCc2dY?=
+ =?utf-8?B?eitBaTQ4VnVzaGtmY1VhRWpVM09ZQk1aV1hiUnVlQ3NyVnVVeEtSejhLUmMz?=
+ =?utf-8?B?RmQ0ZEVUZm1mNUFqcFh0bFp6SWw0NzBEV3NPN0RhMmVtcGl3bEhlQWswL0Fm?=
+ =?utf-8?B?REVISkRTM1A0UlBKQ0pySVpDUnAydHJQcFg5VXpMcEgyK1F2RGhEK1JWR0M5?=
+ =?utf-8?B?bDM0aC8xMS84NnFUMEJlbmZQMDV6VGdDcmtqNUIxTFRrNVNVTUVlQ2daaEpN?=
+ =?utf-8?Q?8QmOutTKcTwd6QXiHEjjE=3D?=
+MIME-Version: 1.0
+
+--b1=_EdJysJeXchZyYRkAyzu351pRWjzFu56oZ30T58NNI
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+
+1120-DS000-MSA-0234#2026Z#61326 -> Fora dyskusyjne -> Og=C5=82oszenia -> Ph=
+ase
+2 Deadlines shift, Assessment =E2=80=93 Rebuttals, Grade Corrections, and
+Reproducibility
+https://leon.pw.edu.pl/mod/forum/discuss.php?d=3D1078#p1459
+Phase 2 Deadlines shift, Assessment =E2=80=93 Rebuttals, Grade Corrections,=
+ and
+Reproducibility
+Napisane przez: Anna Wr=C3=B3blewska (czwartek, 3 grudnia 2026, 16:08)
+---------------------------------------------------------------------
+Dear Students,
+
+According to our discussion yesterday, I am updating =C2=A0the Phase 2
+assessment information to clarify two additional opportunities:
+
+*
+UP TO 5 BONUS POINTS FOR AN ADDITIONAL PHASE 1 REBUTTAL: You may critically
+examine your Phase 1 assessment and provide well-reasoned, evidence-based
+arguments. Points are awarded for the quality of your reasoning, even if
+your original grade remains unchanged.
+
+*
+CORRECTION OF ASSESSMENT ERRORS: If you identify factual errors, overlooked
+evidence, or unjustified deductions, you may request a correction.
+Confirmed errors will be corrected independently of bonus points.
+
+PLEASE CLEARLY SEPARATE THESE ASSESSMENT-RELATED COMMENTS FROM YOUR REGULAR
+PHASE 2 REBUTTAL, PREFERABLY IN A DEDICATED APPENDIX TITLED "ADDITIONAL
+REBUTTAL AND GRADE REVIEW REQUESTS". For each disputed point, indicate the
+original assessment comment, the relevant rubric criterion, your argument,
+and supporting evidence from your original submission.
+
+The mandatory Phase 2 rebuttal (criterion 2.4, 3 points) remains unchanged
+and must address the supervisors' feedback and Q&A questions.
+
+PLEASE ALSO PAY PARTICULAR ATTENTION TO REPRODUCIBILITY. Ask yourselves
+whether another student could independently reproduce your results using
+only your repository, README, code, dependencies, data access instructions,
+and experimental settings. Identify and document any missing steps or
+assumptions.Here are my lecture materials: slides [1] and reproducibility
+checklist [2].=C2=A0
+
+Our goal is to encourage rigorous research, constructive academic
+discussion, and fair, transparent assessment.
+
+Please, mind our schedule for subsequent weeks:
+
+=C2=A0
+
+Tomorrow, I will share an update on the dialogue-based assessment, as I am
+currently reviewing your feedback and suggestions.
+
+Best regards,
+Anna Wr=C3=B3blewska
+
+Links:
+------
+[1]
+https://leon.pw.edu.pl/pluginfile.php/16741/mod_forum/post/1459/reproducibi=
+lity_slides.pdf
+[2]
+https://leon.pw.edu.pl/pluginfile.php/16741/mod_forum/post/1459/reproducibi=
+lity%20checklist.pdf
+
+---------------------------------------------------------------------
+To jest kopia wiadomo=C5=9Bci opublikowanej w 1120-DS000-MSA-0234#2026Z#613=
+26.
+
+Zmie=C5=84 swoje preferencje streszczenia wiadomo=C5=9Bci na forum:
+https://leon.pw.edu.pl/mod/forum/index.php?id=3D610
+
+--b1=_EdJysJeXchZyYRkAyzu351pRWjzFu56oZ30T58NNI
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<meta http-equiv=3D"Content-Type" content=3D"text/html; charset=3Dutf-8"><d=
+iv class=3D"navbar">=0A=
+    <div class=3D"container-fluid p-0">=0A=
+        <a target=3D"_blank" href=3D"https://leon.pw.edu.pl/course/view.php=
+?id=3D610">1120-DS000-MSA-0234#2026Z#61326</a>=0A=
+        =C2=BB=0A=
+        <a target=3D"_blank" href=3D"https://leon.pw.edu.pl/mod/forum/index=
+.php?id=3D610">Fora dyskusyjne</a>=0A=
+        =C2=BB=0A=
+        <a target=3D"_blank" href=3D"https://leon.pw.edu.pl/mod/forum/view.=
+php?f=3D358">Og=C5=82oszenia</a>=0A=
+        =C2=BB=0A=
+        <a target=3D"_blank" href=3D"https://leon.pw.edu.pl/mod/forum/discu=
+ss.php?d=3D1078">Phase 2 Deadlines shift, Assessment =E2=80=93 Rebuttals, G=
+rade Corrections, and Reproducibility</a>=0A=
+    </div>=0A=
+</div>=0A=
+=0A=
+<table border=3D"0" cellpadding=3D"3" cellspacing=3D"0" class=3D"forumpost"=
+>=0A=
+    <tr class=3D"header">=0A=
+        <td width=3D"35" valign=3D"top" class=3D"picture left">=0A=
+            <a href=3D"https://leon.pw.edu.pl/user/view.php?id=3D7643&amp;c=
+ourse=3D610" class=3D"d-inline-block aabtn"><span class=3D"userinitials siz=
+e-35" title=3D"Anna Wr=C3=B3blewska" aria-label=3D"Anna Wr=C3=B3blewska" ro=
+le=3D"img">AW</span></a>=0A=
+        </td>=0A=
+        <td class=3D"topic starter">=0A=
+            <div class=3D"subject">=0A=
+                Phase 2 Deadlines shift, Assessment =E2=80=93 Rebuttals, Gr=
+ade Corrections, and Reproducibility=0A=
+            </div>=0A=
+            <div class=3D"author">=0A=
+                Napisane przez: <a target=3D"_blank" href=3D"https://leon.p=
+w.edu.pl/user/view.php?id=3D7643&amp;course=3D610">Anna Wr=C3=B3blewska</a>=
+ (czwartek, 3 grudnia 2026, 16:08)=0A=
+            </div>=0A=
+        </td>=0A=
+    </tr>=0A=
+    <tr>=0A=
+        <td class=3D"left side" valign=3D"top">=0A=
+                &nbsp;=0A=
+        </td>=0A=
+        <td class=3D"content">=0A=
+            <p>Dear Students,</p>
+<p>According to our discussion yesterday, I am updating &nbsp;the Phase 2 a=
+ssessment information to clarify two additional opportunities:</p>
+<ul>
+<li>
+<p><strong>Up to 5 bonus points for an additional Phase 1 rebuttal:</strong=
+> You may critically examine your Phase 1 assessment and provide well-reaso=
+ned, evidence-based arguments. Points are awarded for the quality of your r=
+easoning, even if your original grade remains unchanged.</p>
+</li>
+<li>
+<p><strong>Correction of assessment errors:</strong> If you identify factua=
+l errors, overlooked evidence, or unjustified deductions, you may request a=
+ correction. Confirmed errors will be corrected independently of bonus poin=
+ts.</p>
+</li>
+</ul>
+<p><strong>Please clearly separate these assessment-related comments from y=
+our regular Phase 2 rebuttal, preferably in a dedicated appendix titled &qu=
+ot;Additional Rebuttal and Grade Review Requests&quot;.</strong> For each d=
+isputed point, indicate the original assessment comment, the relevant rubri=
+c criterion, your argument, and supporting evidence from your original subm=
+ission.</p>
+<p>The mandatory Phase 2 rebuttal (criterion 2.4, 3 points) remains unchang=
+ed and must address the supervisors' feedback and Q&amp;A questions.</p>
+<p><strong>Please also pay particular attention to reproducibility.</strong=
+> Ask yourselves whether another student could independently reproduce your=
+ results using only your repository, README, code, dependencies, data acces=
+s instructions, and experimental settings. Identify and document any missin=
+g steps or assumptions.Here<span style=3D"font-size:1rem;"> are my lecture =
+materials: <a href=3D"https://leon.pw.edu.pl/tokenpluginfile.php/f8c789f7ec=
+cb734236673d3bd29e495d/16741/mod_forum/post/1459/reproducibility_slides.pdf=
+">slides</a> and <a href=3D"https://leon.pw.edu.pl/tokenpluginfile.php/f8c7=
+89f7eccb734236673d3bd29e495d/16741/mod_forum/post/1459/reproducibility%20ch=
+ecklist.pdf">reproducibility checklist</a>.&nbsp;</span></p>
+<p>Our goal is to encourage rigorous research, constructive academic discus=
+sion, and fair, transparent assessment.</p>
+<p>Please, mind our schedule for subsequent weeks:</p>
+<p>&nbsp;<img class=3D"img-fluid" src=3D"https://leon.pw.edu.pl/tokenplugin=
+file.php/f8c789f7eccb734236673d3bd29e495d/16741/mod_forum/post/1459/image.p=
+ng" width=3D"558" height=3D"249" alt=3D"image.png"></p>
+<p>Tomorrow, I will share an update on the dialogue-based assessment, as I =
+am currently reviewing your feedback and suggestions.</p>
+<p>Best regards,<br>Anna Wr=C3=B3blewska</p>=0A=
+=0A=
+            <div class=3D"commands">=0A=
+            </div>=0A=
+=0A=
+            <div class=3D"link">=0A=
+                <a target=3D"_blank" href=3D"https://leon.pw.edu.pl/mod/for=
+um/discuss.php?d=3D1078#p1459">=0A=
+                    Zobacz ten wpis w kontek=C5=9Bcie=0A=
+                </a>=0A=
+            </div>=0A=
+        </td>=0A=
+    </tr>=0A=
+</table>=0A=
+=0A=
+<hr>=0A=
+<div class=3D"mdl-align unsubscribelink">=0A=
+    <a href=3D"https://leon.pw.edu.pl/mod/forum/index.php?id=3D610">Zmie=C5=
+=84 swoje preferencje streszczenia wiadomo=C5=9Bci na forum</a>=0A=
+</div><p>Czytasz to w e-mailu? <a href=3D"https://download.moodle.org/mobil=
+e?version=3D2024100707.01&amp;lang=3Dpl&amp;iosappid=3D633359593&amp;androi=
+dappid=3Dcom.moodle.moodlemobile&amp;siteurl=3Dhttps%3A%2F%2Fleon.pw.edu.pl=
+"> Pobierz aplikacj=C4=99 mobiln=C4=85 i otrzymuj powiadomienia na swoim mo=
+bilnym urz=C4=85dzeniu</a>.</p>
+
+--b1=_EdJysJeXchZyYRkAyzu351pRWjzFu56oZ30T58NNI--
